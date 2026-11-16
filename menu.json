@@ -6,18 +6,18 @@
     "（三）、如需修改或取消訂單，請於訂餐截止時間前完成。",
     "（四）、請依公告時間至51館201室(18899)取餐，避免餐點久置影響餐食品質。"
   ],
-  "lastUpdated": "2026-11-13T08:25:26.949Z",
+  "lastUpdated": "2026-11-16T07:37:42.544Z",
   "orderLink": "https://tomokarin.github.io/Order-System/#/",
   "days": [
     {
       "lunch": "健人餐盒",
       "lunchLink": "https://tomokarin.github.io/Order-System/#/order/20261113-O5DM73",
-      "drink": "",
+      "drink": "沫飲MOREiN",
       "drinkLink": ""
     },
     {
       "lunch": "八廚 職人便當",
-      "lunchLink": "",
+      "lunchLink": "https://tomokarin.github.io/Order-System/#/order/20261116-WI1M3S",
       "drink": "",
       "drinkLink": ""
     },

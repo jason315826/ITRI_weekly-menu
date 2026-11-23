@@ -1,40 +1,40 @@
 {
-  "weekStart": "2026-11-16",
+  "weekStart": "2026-11-23",
   "notes": [
     "（一）、實際品項請以當日Teams呷奔群組公告為主，不定時有下午茶訂購，若有問題請在群組留言。",
     "（二）、請依規定時間於訂餐系統完成訂餐，逾時恕不受理，敬請配合，謝謝。",
     "（三）、如需修改或取消訂單，請於訂餐截止時間前完成。",
     "（四）、請依公告時間至51館201室(18899)取餐，避免餐點久置影響餐食品質。"
   ],
-  "lastUpdated": "2026-11-16T07:37:42.544Z",
+  "lastUpdated": "2026-11-23T11:54:49.852Z",
   "orderLink": "https://tomokarin.github.io/Order-System/#/",
   "days": [
     {
-      "lunch": "健人餐盒",
-      "lunchLink": "https://tomokarin.github.io/Order-System/#/order/20261113-O5DM73",
-      "drink": "沫飲MOREiN",
-      "drinkLink": ""
-    },
-    {
-      "lunch": "八廚 職人便當",
-      "lunchLink": "https://tomokarin.github.io/Order-System/#/order/20261116-WI1M3S",
-      "drink": "",
-      "drinkLink": ""
-    },
-    {
-      "lunch": "竹美港式燒臘",
+      "lunch": "羅記牛肉貓耳麵",
       "lunchLink": "",
-      "drink": "",
+      "drink": "50嵐",
       "drinkLink": ""
     },
     {
-      "lunch": "游麵館",
+      "lunch": "軟蛋醬",
       "lunchLink": "",
       "drink": "",
       "drinkLink": ""
     },
     {
       "lunch": "英豪食廚房",
+      "lunchLink": "",
+      "drink": "",
+      "drinkLink": ""
+    },
+    {
+      "lunch": "",
+      "lunchLink": "",
+      "drink": "",
+      "drinkLink": ""
+    },
+    {
+      "lunch": "",
       "lunchLink": "",
       "drink": "",
       "drinkLink": ""

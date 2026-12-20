@@ -6,14 +6,14 @@
     "（三）、如需修改或取消訂單，請於訂餐截止時間前完成。",
     "（四）、請依公告時間至51館201室(18899)取餐，避免餐點久置影響餐食品質。"
   ],
-  "lastUpdated": "2026-12-20T11:37:34.084Z",
+  "lastUpdated": "2026-12-20T11:40:39.582Z",
   "orderLink": "https://tomokarin.github.io/Order-System/#/",
   "days": [
     {
       "lunch": "八廚 職人便當",
       "lunchLink": "https://tomokarin.github.io/Order-System/#/order/20260907-Z0WHT2",
-      "drink": "",
-      "drinkLink": ""
+      "drink": "測試",
+      "drinkLink": "https://tomokarin.github.io/Order-System/#/order/20260910-L7Y8MT"
     },
     {
       "lunch": "軟蛋醬",
@@ -47,6 +47,6 @@
   "wishes": [
     "下午茶許願吃 罪惡雞排"
   ],
-  "pickupInfo": "51館201室 (18899)",
-  "deadlineText": ""
+  "pickupInfo": "51館201室 (18899臨櫃)",
+  "deadlineText": "每日 11:00 前"
 }

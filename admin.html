@@ -486,6 +486,13 @@
         preview: (currentData.notes && currentData.notes.length) ? `共 ${currentData.notes.length} 項` : '（未設定）' },
       { id: 'orderLink', title: '訂餐系統按鈕連結',
         preview: currentData.orderLink ? truncate(currentData.orderLink, 34) : '（未設定）' },
+      { id: 'todayBar', title: '取餐地點與截止時間',
+        preview: (() => {
+          const p = (currentData.pickupInfo || '').trim();
+          const d = (currentData.deadlineText || '').trim();
+          if (!p && !d) return '（未設定）';
+          return [p ? `取餐：${p}` : '', d ? `截止：${d}` : ''].filter(Boolean).join('｜');
+        })() },
       { id: 'styles', title: '文字樣式設定', preview: '標題／品項／備註的字級、顏色、粗細' },
       { id: 'wishes', title: '許願或回饋專區',
         preview: (() => {
@@ -585,6 +592,7 @@
     if (id.startsWith('day')) return DAY_NAMES[parseInt(id.replace('day',''))] + ' 菜單';
     if (id === 'notes') return '備註';
     if (id === 'orderLink') return '訂餐系統按鈕連結';
+    if (id === 'todayBar') return '取餐地點與截止時間';
     if (id === 'styles') return '文字樣式設定';
     if (id === 'wishes') return '許願或回饋專區';
     if (id === 'announcements') return '緊急公告（彈幕通知）';
@@ -645,6 +653,11 @@
           <label for="f_orderLink">訂餐系統按鈕連結</label>
           <input type="url" id="f_orderLink" value="${escapeHtml(currentData.orderLink)}" placeholder="https://...">
         </div>
+        <div class="hint">此按鈕可連結至揪團系統（前台右下角「開始揪團」按鈕）。</div>
+        <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
+    }
+    if (id === 'todayBar'){
+      return `
         <div class="field">
           <label for="f_pickupInfo">取餐地點 / 分機</label>
           <input type="text" id="f_pickupInfo" value="${escapeHtml(currentData.pickupInfo || '')}" placeholder="例如：51館201室 (18899)">
@@ -653,7 +666,7 @@
           <label for="f_deadlineText">訂餐截止提示</label>
           <input type="text" id="f_deadlineText" value="${escapeHtml(currentData.deadlineText || '')}" placeholder="例如：每日 10:00 前">
         </div>
-        <div class="hint">此按鈕可連結至揪團系統；取餐地點與截止時間會顯示於前台「今日焦點列」與行事曆匯出。</div>
+        <div class="hint">獨立設定前台「今日焦點列」的取餐地點與截止時間，儲存後記得按選單的「儲存並發布」。</div>
         <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
     }
     if (id === 'styles'){
@@ -777,6 +790,10 @@
     } else if (id === 'orderLink'){
       document.getElementById('applyBtn').onclick = () => {
         currentData.orderLink = document.getElementById('f_orderLink').value.trim();
+        showMenu();
+      };
+    } else if (id === 'todayBar'){
+      document.getElementById('applyBtn').onclick = () => {
         currentData.pickupInfo = document.getElementById('f_pickupInfo').value.trim();
         currentData.deadlineText = document.getElementById('f_deadlineText').value.trim();
         showMenu();

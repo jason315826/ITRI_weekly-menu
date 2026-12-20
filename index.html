@@ -614,7 +614,7 @@
     <div class="today-strip-main" id="todayStripText"></div>
     <a class="today-strip-order" id="todayStripOrderBtn" style="display:none" target="_blank" rel="noopener">
       <svg><use href="#icon-plus"/></svg>
-      一鍵訂餐
+      一鍵點餐
     </a>
   </div>
 
@@ -999,8 +999,9 @@
     textEl.innerHTML = `<span class="today-badge">今日 ${DAY_META[idx].name}</span><strong>${escapeHtmlBasic(summary)}</strong>${meta ? `<span class="today-meta">${escapeHtmlBasic(meta)}</span>` : ''}`;
     const orderBtn = document.getElementById('todayStripOrderBtn');
     if (orderBtn){
-      if (data.orderLink && data.orderLink.trim()){
-        orderBtn.href = data.orderLink.trim();
+      const todayMealLink = (d.lunchLink && d.lunchLink.trim()) || (d.drinkLink && d.drinkLink.trim()) || '';
+      if (todayMealLink){
+        orderBtn.href = todayMealLink;
         orderBtn.style.display = 'inline-flex';
       } else {
         orderBtn.style.display = 'none';

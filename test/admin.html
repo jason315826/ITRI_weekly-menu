@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>呷奔｜後台管理系統（測試區）</title>
+<link rel="manifest" href="./manifest.json?v=2">
+<meta name="theme-color" content="#6366F1">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png?v=2">
+<link rel="shortcut icon" type="image/png" href="../icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon-180.png?v=2">
+
+<script>
+  // 在畫面渲染前先套用已儲存的主題設定，避免閃爍。預設為淺色模式。
+  (function(){
+    try{
+      if (localStorage.getItem('test_themePreference') === 'dark'){
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    }catch(e){}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #1E293B;
+    --ink-soft: #475569;
+    --bg-base: #EEF2FF;
+    --glass-bg: rgba(255, 255, 255, 0.62);
+    --glass-bg-hover: rgba(255, 255, 255, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.78);
+    --glass-shadow: 0 14px 40px rgba(31, 38, 135, 0.09);
+    --input-bg: rgba(255, 255, 255, 0.65);
+    --accent: #6366F1;
+    --accent-grad: linear-gradient(135deg, #6366F1 0%, #8B5CF6 55%, #EC4899 100%);
+    --green: #059669;
+    --red: #E11D48;
+    --line: rgba(30, 41, 59, 0.1);
+    --blob-1: rgba(165, 180, 252, 0.65);
+    --blob-2: rgba(249, 168, 212, 0.55);
+    --blob-3: rgba(125, 211, 252, 0.58);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"]{
+    --ink: #F1F5F9;
+    --ink-soft: #CBD5E1;
+    --bg-base: #0F172A;
+    --glass-bg: rgba(30, 41, 59, 0.56);
+    --glass-bg-hover: rgba(30, 41, 59, 0.76);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+    --input-bg: rgba(15, 23, 42, 0.55);
+    --green: #34D399;
+    --red: #FB7185;
+    --line: rgba(255, 255, 255, 0.12);
+    --blob-1: rgba(79, 70, 229, 0.38);
+    --blob-2: rgba(190, 24, 93, 0.28);
+    --blob-3: rgba(14, 165, 233, 0.28);
+    color-scheme: dark;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin: 0;
+    background: var(--bg-base);
+    color: var(--ink);
+    font-family: 'Noto Sans TC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    transition: background-color .35s ease, color .35s ease;
+  }
+  body::before, body::after{
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: -1;
+    pointer-events: none;
+  }
+  body::before{
+    width: 500px; height: 500px;
+    top: -120px; left: -120px;
+    background: radial-gradient(circle, var(--blob-1) 0%, var(--blob-3) 60%, transparent 100%);
+  }
+  body::after{
+    width: 460px; height: 460px;
+    bottom: -120px; right: -100px;
+    background: radial-gradient(circle, var(--blob-2) 0%, var(--blob-1) 65%, transparent 100%);
+  }
+
+  .wrap{ max-width: 820px; margin: 0 auto; padding: 60px 20px 100px; position: relative; }
+  .top-actions{
+    position: absolute; top: 22px; right: 22px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .home-link{
+    font-size: 12.5px; letter-spacing: 0.04em; color: var(--ink);
+    text-decoration: none; font-weight: 500;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 7px 16px;
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);
+    transition: all .22s ease;
+  }
+  .home-link:hover{ background: var(--glass-bg-hover); transform: translateY(-1px); }
+
+  .theme-toggle{
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; padding: 0;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    color: var(--ink); cursor: pointer;
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);
+    transition: all .22s ease;
+  }
+  .theme-toggle:hover{ background: var(--glass-bg-hover); transform: translateY(-1px); }
+  .theme-toggle svg{ width: 16px; height: 16px; display: block; }
+  .theme-toggle .icon-moon{ display: none; }
+  :root[data-theme="dark"] .theme-toggle .icon-sun{ display: none; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon{ display: block; }
+
+  h1{
+    font-weight: 900;
+    font-size: 32px; color: var(--ink); margin: 0 0 8px; text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .sub{ text-align: center; font-size: 13.5px; color: var(--ink-soft); margin-bottom: 36px; font-weight: 500; }
+
+  .panel{
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    padding: 32px; margin-bottom: 20px;
+    box-shadow: var(--glass-shadow);
+    animation: fadeUp .45s ease both;
+    transition: background-color .3s ease, border-color .3s ease;
+  }
+
+  label{ display: block; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-soft); margin-bottom: 6px; margin-top: 16px; }
+  label:first-of-type{ margin-top: 0; }
+  label.sub-field{ opacity: .75; font-size: 12px; margin-top: 10px; }
+  input[type=password], input[type=text], input[type=date], input[type=url], input[type=number], select, textarea{
+    width: 100%; padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 15px; font-family: inherit;
+    background: var(--input-bg);
+    color: var(--ink);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  textarea{ resize: vertical; min-height: 90px; line-height: 1.6; }
+  input:focus, select:focus, textarea:focus{
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+  }
+
+  .field{ display: flex; align-items: center; gap: 18px; margin-top: 16px; }
+  .field:first-of-type{ margin-top: 0; }
+  .field > label{ flex: 0 0 160px; margin: 0; }
+  .field > input, .field > select, .field > textarea{ flex: 1; min-width: 0; }
+  .field.field-sub{ margin-top: 8px; }
+  .field.field-sub > label{ flex-basis: 160px; }
+  input[type=color]{
+    width: 60px; height: 42px; padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px; background: var(--input-bg); cursor: pointer;
+  }
+  @media (max-width: 640px){
+    .field{ flex-direction: column; align-items: stretch; gap: 6px; }
+    .field > label{ flex-basis: auto; }
+  }
+
+  button{
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    border: none; border-radius: 14px; padding: 13px 20px; cursor: pointer;
+    width: 100%; margin-top: 20px;
+    transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease, background .18s ease;
+  }
+  button:hover{ transform: translateY(-1px); }
+  button:disabled{ opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-primary{
+    background: var(--accent-grad); color: #FFFFFF;
+    box-shadow: 0 10px 24px rgba(99, 102, 241, 0.3);
+  }
+  .btn-primary:hover{ box-shadow: 0 14px 28px rgba(99, 102, 241, 0.4); }
+  .btn-secondary{
+    background: var(--input-bg); color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover{ background: var(--glass-bg-hover); }
+  .btn-back{
+    background: transparent; color: var(--ink-soft);
+    border: none; margin-top: 12px; padding: 10px;
+    font-size: 13.5px; font-weight: 600;
+  }
+  .btn-back:hover{ color: var(--accent); transform: none; }
+
+  .hint{ font-size: 12.5px; color: var(--ink-soft); opacity: .8; margin-top: 12px; line-height: 1.65; }
+  .msg{ font-size: 13.5px; font-weight: 500; padding: 12px 16px; border-radius: 14px; margin-top: 16px; display: none; }
+  .msg.show{ display: block; }
+  .msg.ok{ background: rgba(5, 150, 105, 0.14); color: var(--green); border: 1px solid rgba(5, 150, 105, 0.25); }
+  .msg.err{ background: rgba(225, 29, 72, 0.12); color: var(--red); border: 1px solid rgba(225, 29, 72, 0.24); }
+
+  .hidden{ display: none; }
+  .row{ display: flex; gap: 10px; }
+  .row button{ flex: 1; }
+  .section-title{ font-weight: 800; font-size: 15.5px; color: var(--accent); margin: 0 0 6px; }
+
+  /* ---- menu list ---- */
+  .menu-list{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .menu-item button{
+    width: 100%; margin-top: 0;
+    background: var(--input-bg); color: var(--ink);
+    border: 1px solid var(--line);
+    text-align: left; padding: 15px 18px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-weight: 400;
+  }
+  .menu-item button:hover{
+    background: var(--glass-bg-hover);
+    border-color: rgba(99, 102, 241, 0.35);
+    box-shadow: 0 6px 18px rgba(31, 38, 135, 0.08);
+  }
+  .menu-item-title{ font-weight: 700; font-size: 15.5px; color: var(--ink); }
+  .menu-item-preview{ font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-item-arrow{ color: var(--accent); font-size: 20px; font-weight: 700; flex: 0 0 auto; }
+  .menu-group-title{ font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin: 24px 0 10px 4px; }
+  .menu-group-title:first-child{ margin-top: 0; }
+
+  .item-title{ font-weight: 900; font-size: 22px; color: var(--ink); margin: 0 0 22px; }
+
+  /* ---- announcements editor ---- */
+  .ann-row{
+    border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+    margin-top: 12px; background: var(--input-bg);
+  }
+  .ann-row:first-child{ margin-top: 0; }
+  .ann-row textarea.ann-text{
+    width: 100%; min-height: 60px; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: 12px;
+    font-size: 14px; font-family: inherit; line-height: 1.6;
+    background: var(--glass-bg-hover); color: var(--ink); resize: vertical;
+  }
+  .ann-row-actions{ display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .ann-toggle{ display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); cursor: pointer; user-select: none; margin: 0; }
+  .ann-toggle input{ width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent); }
+  .ann-delete{
+    width: auto; margin: 0; padding: 6px 14px; font-size: 12.5px; font-weight: 600;
+    background: rgba(225, 29, 72, 0.1); color: var(--red);
+    border: 1px solid rgba(225, 29, 72, 0.25); border-radius: 999px;
+  }
+  .ann-delete:hover{ background: rgba(225, 29, 72, 0.18); transform: none; }
+  .ann-empty{ font-size: 13.5px; color: var(--ink-soft); padding: 8px 4px; }
+
+  @keyframes fadeUp{ from{ opacity: 0; transform: translateY(10px); } to{ opacity: 1; transform: translateY(0); } }
+
+  .staging-banner{
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #92400E;
+    backdrop-filter: blur(14px);
+    border-radius: 16px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  :root[data-theme="dark"] .staging-banner{
+    color: #FCD34D;
+    background: rgba(245, 158, 11, 0.18);
+  }
+  .mode-bar{
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--input-bg);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .mode-status{ display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .mode-dot{ width: 9px; height: 9px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22); }
+  .mode-btns{ display: flex; gap: 8px; }
+  .mode-btn{
+    width: auto; margin: 0; padding: 8px 14px; font-size: 13px; border-radius: 999px;
+    background: var(--glass-bg-hover); color: var(--ink-soft); border: 1px solid var(--line);
+  }
+  .mode-btn.active{ background: var(--accent-grad); color: #FFFFFF; border-color: transparent; }
+  .mode-tip{ width: 100%; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); margin: 0; }
+
+
+  .btn-reset-draft{
+    background: rgba(245, 158, 11, 0.14);
+    color: #92400E;
+    border: 1px solid rgba(245, 158, 11, 0.42);
+  }
+  :root[data-theme="dark"] .btn-reset-draft{
+    color: #FCD34D;
+    background: rgba(245, 158, 11, 0.18);
+  }
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="staging-banner">測試區後台：已停用 GitHub PUT 發布，所有儲存僅寫入本機 test_chiabenOfflineDraft</div>
+  <div class="top-actions">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色模式">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="icon-sun">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/>
+      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" class="icon-moon">
+        <path d="M20.2 14.4A8.6 8.6 0 1 1 9.6 3.8a7 7 0 0 0 10.6 10.6Z"/>
+      </svg>
+    </button>
+    <a class="home-link" href="index.html">回首頁</a>
+  </div>
+  <h1>後台管理 Admin Panel</h1>
+  <div class="sub">呷奔｜專用系統</div>
+
+  <!-- 步驟 1：密碼登入 -->
+  <div class="panel" id="loginPanel">
+    <div class="field">
+      <label for="pw">密碼</label>
+      <input type="password" id="pw" placeholder="請輸入管理員密碼">
+    </div>
+    <button class="btn-primary" id="loginBtn">登入</button>
+    <div class="msg err" id="loginMsg"></div>
+    <div class="hint">若您無法登入，請聯絡系統管理員確認。</div>
+  </div>
+
+  <!-- 步驟 2：GitHub 權杖 + 讀取菜單 -->
+  <div class="panel hidden" id="tokenPanel">
+    <div class="field">
+      <label for="owner">GitHub 帳號</label>
+      <input type="text" id="owner" value="jason315826">
+    </div>
+    <div class="field">
+      <label for="repo">Repository 名稱</label>
+      <input type="text" id="repo" value="ITRI_weekly-menu">
+    </div>
+    <div class="field">
+      <label for="token">GitHub 存取權杖</label>
+      <input type="password" id="token" placeholder="您的 GitHub Personal Access Token">
+    </div>
+    <button class="btn-primary" id="loadBtn">載入資料庫內容</button>
+    <div class="msg err" id="tokenMsg"></div>
+  </div>
+
+  <!-- 步驟 3：選單 -->
+  <div class="panel hidden" id="menuPanel">
+    
+    <div class="mode-bar" id="modeBar">
+      <div class="mode-status">
+        <span class="mode-dot"></span>
+        <span id="modeLabel">目前模式：測試區沙盒（本機暫存）</span>
+      </div>
+      <div class="mode-btns">
+        <button type="button" class="mode-btn" id="onlineBtn" title="測試區已鎖定不發布至正式區">上線（已鎖定）</button>
+        <button type="button" class="mode-btn active" id="offlineBtn" title="本機離線編輯與測試">離線</button>
+      </div>
+      <p class="mode-tip" id="modeTip">功能提示：本頁為<strong>測試區</strong>，禁止對正式區 GitHub API 執行 PUT 發布；按「儲存至本機（測試區）」只會更新本機草稿。</p>
+    </div>
+
+    <div class="menu-group-title">(一)、起始日期設定</div>
+    <ul class="menu-list" id="menuListTop"></ul>
+    <div class="menu-group-title">(二)、每日菜單維護</div>
+    <ul class="menu-list" id="menuListDays"></ul>
+    <div class="menu-group-title">(三)、其他</div>
+    <ul class="menu-list" id="menuListOther"></ul>
+
+    <div class="row">
+      <button class="btn-primary" id="saveBtn">儲存並發布</button>
+    </div>
+    <button class="btn-secondary" id="clearAllBtn">清除全部品項</button>
+    <button class="btn-secondary btn-reset-draft" id="resetDraftBtn" type="button">清除測試草稿並還原正式區底稿</button>
+    <button class="btn-secondary" id="logoutBtn">登出</button>
+    <div class="msg" id="saveMsg"></div>
+  </div>
+
+  <!-- 步驟 4：單一項目編輯 -->
+  <div class="panel hidden" id="itemPanel">
+    <div class="item-title" id="itemTitle"></div>
+    <div id="itemBody"></div>
+    <button class="btn-back" id="backBtn">← 返回選單</button>
+  </div>
+</div>
+
+<script>
+  const DAY_NAMES = ['週一','週二','週三','週四','週五'];
+  const DEFAULT_PASSWORD = 'itri18899';
+
+  (function(){
+    const btn = document.getElementById('themeToggle');
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark){
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      try{ localStorage.setItem('test_themePreference', isDark ? 'light' : 'dark'); }catch(e){}
+    });
+  })();
+
+  const loginPanel = document.getElementById('loginPanel');
+  const tokenPanel = document.getElementById('tokenPanel');
+  const menuPanel = document.getElementById('menuPanel');
+  const itemPanel = document.getElementById('itemPanel');
+
+  let currentSha = null;
+  let currentData = null;
+  let pendingPassword = null;
+
+  const savedToken = localStorage.getItem('test_menuAdminToken');
+  if (savedToken) document.getElementById('token').value = savedToken;
+
+  function getCachedPassword(){
+    return localStorage.getItem('test_menuAdminPwCache') || DEFAULT_PASSWORD;
+  }
+  function setCachedPassword(pw){
+    localStorage.setItem('test_menuAdminPwCache', pw);
+  }
+
+  document.getElementById('loginBtn').onclick = () => {
+    const pw = document.getElementById('pw').value;
+    if (pw === getCachedPassword()) {
+      pendingPassword = pw;
+      loginPanel.classList.add('hidden');
+      tokenPanel.classList.remove('hidden');
+    } else {
+      showMsg('loginMsg', '密碼錯誤，請再試一次', false);
+    }
+  };
+
+  function showMsg(id, text, ok){
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg show ' + (ok ? 'ok' : 'err');
+  }
+
+  function b64EncodeUtf8(str){ return btoa(unescape(encodeURIComponent(str))); }
+  function b64DecodeUtf8(b64){ return decodeURIComponent(escape(atob(b64))); }
+
+  function apiBase(){
+    const owner = document.getElementById('owner').value.trim();
+    const repo = document.getElementById('repo').value.trim();
+    return `https://api.github.com/repos/${owner}/${repo}/contents/menu.json`;
+  }
+
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function addDays(dateStr, n){
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+  function escapeHtml(s){ return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  const DEFAULT_STYLES = {
+    title: { fontSize: 46, color: '#1E293B', bold: true },
+    item:  { fontSize: 18, color: '#1E293B', bold: true },
+    notes: { fontSize: 15.5, color: '#475569', bold: false }
+  };
+  function getStyles(){
+    const s = currentData.styles || {};
+    return {
+      title: { ...DEFAULT_STYLES.title, ...(s.title || {}) },
+      item:  { ...DEFAULT_STYLES.item,  ...(s.item  || {}) },
+      notes: { ...DEFAULT_STYLES.notes, ...(s.notes || {}) }
+    };
+  }
+
+  document.getElementById('loadBtn').onclick = async () => {
+    const token = document.getElementById('token').value.trim();
+    if (token) localStorage.setItem('test_menuAdminToken', token);
+
+    try{
+      let data = null;
+      const draftRaw = localStorage.getItem('test_chiabenOfflineDraft');
+      if (draftRaw){
+        try{ data = JSON.parse(draftRaw); }catch(e){ data = null; }
+      }
+      if (!data){
+        const res = await fetch('../menu.json?_=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) {
+          showMsg('tokenMsg', `讀取底稿失敗(${res.status})`, false);
+          return;
+        }
+        data = await res.json();
+      }
+      currentSha = 'staging-sandbox';
+      currentData = data;
+      delete currentData.presets;
+      currentData.days.forEach(d => {
+        if (d.lunchLink === undefined) d.lunchLink = '';
+        if (d.drinkLink === undefined) d.drinkLink = '';
+      });
+      if (!currentData.password) currentData.password = DEFAULT_PASSWORD;
+      if (!Array.isArray(currentData.wheelOptions)) currentData.wheelOptions = [];
+      if (!Array.isArray(currentData.wishes)) currentData.wishes = [];
+      if (currentData.feedbackLink === undefined) currentData.feedbackLink = '';
+      if (!Array.isArray(currentData.announcements)) currentData.announcements = [];
+
+      if (pendingPassword === currentData.password) {
+        setCachedPassword(currentData.password);
+        tokenPanel.classList.add('hidden');
+        showMenu();
+      } else {
+        setCachedPassword(currentData.password);
+        tokenPanel.classList.add('hidden');
+        loginPanel.classList.remove('hidden');
+        document.getElementById('pw').value = '';
+        showMsg('loginMsg', '密碼已在其他裝置更新，請輸入最新密碼再登入一次', false);
+      }
+    }catch(err){
+      showMsg('tokenMsg', '連線失敗：' + err.message, false);
+    }
+  };
+
+  function truncate(s, n){
+    if (!s) return '（未設定）';
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+
+  function showMenu(){
+    itemPanel.classList.add('hidden');
+    menuPanel.classList.remove('hidden');
+    document.getElementById('saveMsg').className = 'msg';
+
+    const topItems = [
+      { id: 'weekStart', title: '本週「週一」的日期',
+        preview: currentData.weekStart ? currentData.weekStart : '（未設定）' }
+    ];
+    document.getElementById('menuListTop').innerHTML = topItems.map(renderMenuItem).join('');
+
+    const dayItems = currentData.days.map((d, i) => {
+      const dt = currentData.weekStart ? addDays(currentData.weekStart, i) : null;
+      const dateStr = dt ? `${pad2(dt.getMonth()+1)}/${pad2(dt.getDate())} ` : '';
+      const lunch = d.lunch ? `中餐：${d.lunch}` : '中餐：（未設定）';
+      const drink = d.drink ? '｜下午茶：' + d.drink : '';
+      return { id: 'day' + i, title: `${dateStr}${DAY_NAMES[i]}`, preview: lunch + drink };
+    });
+    document.getElementById('menuListDays').innerHTML = dayItems.map(renderMenuItem).join('');
+
+    const otherItems = [
+      { id: 'notes', title: '備註',
+        preview: (currentData.notes && currentData.notes.length) ? `共 ${currentData.notes.length} 項` : '（未設定）' },
+      { id: 'orderLink', title: '訂餐系統按鈕連結',
+        preview: currentData.orderLink ? truncate(currentData.orderLink, 34) : '（未設定）' },
+      { id: 'todayBar', title: '取餐地點與截止時間',
+        preview: (() => {
+          const p = (currentData.pickupInfo || '').trim();
+          const d = (currentData.deadlineText || '').trim();
+          if (!p && !d) return '（未設定）';
+          return [p ? `取餐：${p}` : '', d ? `截止：${d}` : ''].filter(Boolean).join('｜');
+        })() },
+      { id: 'styles', title: '文字樣式設定', preview: '標題／品項／備註的字級、顏色、粗細' },
+      { id: 'wishes', title: '許願或回饋專區',
+        preview: (() => {
+          const wc = (currentData.wishes || []).length;
+          const hasLink = !!(currentData.feedbackLink && currentData.feedbackLink.trim());
+          if (!wc && !hasLink) return '（未設定）';
+          return (hasLink ? '已設表單連結' : '未設連結') + (wc ? `｜共 ${wc} 則許願` : '');
+        })() },
+      { id: 'announcements', title: '緊急公告',
+        preview: (() => {
+          const list = currentData.announcements || [];
+          const activeCount = list.filter(a => a.active).length;
+          if (!list.length) return '（未設定）';
+          return `共 ${list.length} 則，${activeCount} 則顯示中`;
+        })() },
+      { id: 'password', title: '密碼設定', preview: '修改後台登入密碼' }
+    ];
+    document.getElementById('menuListOther').innerHTML = otherItems.map(renderMenuItem).join('');
+
+    document.querySelectorAll('.menu-item button').forEach(btn => {
+      btn.onclick = () => openItem(btn.dataset.id);
+    });
+  }
+
+  function renderMenuItem(item){
+    return `
+      <li class="menu-item">
+        <button type="button" data-id="${item.id}">
+          <span>
+            <div class="menu-item-title">${item.title}</div>
+            <div class="menu-item-preview">${escapeHtml(item.preview)}</div>
+          </span>
+          <span class="menu-item-arrow">›</span>
+        </button>
+      </li>`;
+  }
+
+  document.getElementById('clearAllBtn').onclick = () => {
+    if (!confirm('確定要清除全部 5 天的中餐與下午茶品項嗎？')) return;
+    currentData.days.forEach(d => { d.lunch=''; d.lunchLink=''; d.drink=''; d.drinkLink=''; });
+    showMenu();
+  };
+
+  document.getElementById('logoutBtn').onclick = () => { location.reload(); };
+
+  async function resetStagingDraftToProd(){
+    if (!confirm('確定要清除本機測試草稿（test_chiabenOfflineDraft）並重新讀取正式區底稿（../menu.json）嗎？')) return;
+    const btn = document.getElementById('resetDraftBtn');
+    if (btn){ btn.disabled = true; btn.textContent = '還原中…'; }
+    try{
+      localStorage.removeItem('test_chiabenOfflineDraft');
+      const res = await fetch('../menu.json?_=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      delete data.presets;
+      (data.days || []).forEach(d => {
+        if (d.lunchLink === undefined) d.lunchLink = '';
+        if (d.drinkLink === undefined) d.drinkLink = '';
+      });
+      if (!data.password) data.password = DEFAULT_PASSWORD;
+      if (!Array.isArray(data.wheelOptions)) data.wheelOptions = [];
+      if (!Array.isArray(data.wishes)) data.wishes = [];
+      if (data.feedbackLink === undefined) data.feedbackLink = '';
+      if (!Array.isArray(data.announcements)) data.announcements = [];
+      currentSha = 'staging-sandbox';
+      currentData = data;
+      showMenu();
+      showMsg('saveMsg', '已清除測試草稿並還原正式區底稿（../menu.json），正式區未受影響。', true);
+    }catch(err){
+      showMsg('saveMsg', '還原失敗：' + err.message, false);
+    }finally{
+      if (btn){ btn.disabled = false; btn.textContent = '清除測試草稿並還原正式區底稿'; }
+    }
+  }
+  const resetDraftBtnEl = document.getElementById('resetDraftBtn');
+  if (resetDraftBtnEl) resetDraftBtnEl.onclick = resetStagingDraftToProd;
+
+  document.getElementById('backBtn').onclick = () => showMenu();
+
+  document.getElementById('saveBtn').onclick = () => {
+    currentData.lastUpdated = new Date().toISOString();
+    try{
+      localStorage.setItem('test_chiabenOfflineDraft', JSON.stringify(currentData));
+      showMsg('saveMsg', '測試區已儲存至本機草稿（test_chiabenOfflineDraft），未變更正式區 menu.json。', true);
+    }catch(err){
+      showMsg('saveMsg', '本機儲存失敗：' + err.message, false);
+    }
+  };
+  document.getElementById('saveBtn').textContent = '儲存至本機（測試區）';
+  document.getElementById('onlineBtn').onclick = () => {
+    showMsg('saveMsg', '測試區已鎖定禁止對正式區執行 GitHub 發布。', false);
+  };
+  document.getElementById('offlineBtn').onclick = () => {
+    showMsg('saveMsg', '目前為測試區離線／沙盒模式。', true);
+  };
+
+  function openItem(id){
+    menuPanel.classList.add('hidden');
+    itemPanel.classList.remove('hidden');
+    document.getElementById('itemTitle').textContent = itemTitleFor(id);
+    document.getElementById('itemBody').innerHTML = itemBodyFor(id);
+    wireItem(id);
+  }
+
+  function itemTitleFor(id){
+    if (id === 'weekStart') return '本週「週一」日期';
+    if (id.startsWith('day')) return DAY_NAMES[parseInt(id.replace('day',''))] + ' 菜單';
+    if (id === 'notes') return '備註';
+    if (id === 'orderLink') return '訂餐系統按鈕連結';
+    if (id === 'todayBar') return '取餐地點與截止時間';
+    if (id === 'styles') return '文字樣式設定';
+    if (id === 'wishes') return '許願或回饋專區';
+    if (id === 'announcements') return '緊急公告（彈幕通知）';
+    if (id === 'password') return '密碼設定';
+    return '';
+  }
+
+  function itemBodyFor(id){
+    if (id === 'weekStart'){
+      return `
+        <div class="field">
+          <label for="f_weekStart">本週「週一」的日期</label>
+          <input type="date" id="f_weekStart" value="${currentData.weekStart || ''}">
+        </div>
+        <div class="hint">選擇本週「週一」的日期，系統將自動計算並顯示週一到週五的正確日期。</div>
+        <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
+    }
+    if (id.startsWith('day')){
+      const i = parseInt(id.replace('day',''));
+      const d = currentData.days[i];
+      return `
+        <div class="section-title">中餐</div>
+        <div class="field">
+          <label>品項</label>
+          <input type="text" id="f_lunch" value="${escapeHtml(d.lunch)}">
+        </div>
+        <div class="field field-sub">
+          <label class="sub-field">超連結</label>
+          <input type="url" id="f_lunchLink" value="${escapeHtml(d.lunchLink)}" placeholder=" ">
+        </div>
+
+        <div class="section-title" style="margin-top:20px">下午茶飲料</div>
+        <div class="field">
+          <label>品項</label>
+          <input type="text" id="f_drink" value="${escapeHtml(d.drink)}">
+        </div>
+        <div class="field field-sub">
+          <label class="sub-field">超連結</label>
+          <input type="url" id="f_drinkLink" value="${escapeHtml(d.drinkLink)}" placeholder=" ">
+        </div>
+
+        <div class="row">
+          <button class="btn-secondary" id="markHolidayBtn" type="button">一鍵標記為國定假日</button>
+          <button class="btn-secondary" id="unmarkHolidayBtn" type="button">取消國定假日</button>
+        </div>
+        <button class="btn-primary" id="applyBtn">儲存並返回選單</button>
+        <button class="btn-secondary" id="clearDayBtn">清除本日品項</button>`;
+    }
+    if (id === 'notes'){
+      return `
+        <label for="f_notes">每一行請列為一項提醒事項；如同一項提醒事項需分行呈現，請使用鍵盤 Shift + Enter 進行換行。</label>
+        <textarea id="f_notes" placeholder="（一）、當日菜單請以群組為主。">${escapeHtml((currentData.notes || []).join('\n'))}</textarea>
+        <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
+    }
+    if (id === 'orderLink'){
+      return `
+        <div class="field">
+          <label for="f_orderLink">訂餐系統按鈕連結</label>
+          <input type="url" id="f_orderLink" value="${escapeHtml(currentData.orderLink)}" placeholder="https://...">
+        </div>
+        <div class="hint">此按鈕可連結至揪團系統（前台右下角「開始揪團」按鈕）。</div>
+        <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
+    }
+    if (id === 'todayBar'){
+      return `
+        <div class="field">
+          <label for="f_pickupInfo">取餐地點 / 分機</label>
+          <input type="text" id="f_pickupInfo" value="${escapeHtml(currentData.pickupInfo || '')}" placeholder="例如：51館201室 (18899)">
+        </div>
+        <div class="field">
+          <label for="f_deadlineText">訂餐截止提示</label>
+          <input type="text" id="f_deadlineText" value="${escapeHtml(currentData.deadlineText || '')}" placeholder="例如：每日 10:00 前">
+        </div>
+        <div class="hint">獨立設定前台「今日焦點列」的取餐地點與截止時間，儲存後記得按選單的「儲存並發布」。</div>
+        <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
+    }
+    if (id === 'styles'){
+      const s = getStyles();
+      const section = (key, label) => `
+        <div class="section-title" style="margin-top:20px">${label}</div>
+        <div class="field field-sub">
+          <label class="sub-field">字級 (px)</label>
+          <input type="number" id="f_${key}Size" min="10" max="90" value="${s[key].fontSize}">
+        </div>
+        <div class="field field-sub">
+          <label class="sub-field">顏色</label>
+          <input type="color" id="f_${key}Color" value="${s[key].color}">
+        </div>
+        <div class="field field-sub">
+          <label class="sub-field">粗細</label>
+          <select id="f_${key}Bold">
+            <option value="1" ${s[key].bold ? 'selected' : ''}>粗體</option>
+            <option value="0" ${!s[key].bold ? 'selected' : ''}>一般</option>
+          </select>
+        </div>`;
+      return `
+        ${section('title', '標題（頁面主標題）')}
+        ${section('item', '品項（中餐／下午茶內容文字）')}
+        ${section('notes', '備註文字')}
+        <button class="btn-primary" id="applyBtn" style="margin-top:22px">儲存並返回選單</button>`;
+    }
+    if (id === 'wishes'){
+      const list = (currentData.wishes || []).join('\n');
+      return `
+        <div class="field">
+          <label for="f_feedbackLink">回饋 / 許願表單連結</label>
+          <input type="url" id="f_feedbackLink" value="${escapeHtml(currentData.feedbackLink || '')}" placeholder="https://forms.gle/...（選填）">
+        </div>
+        <label for="f_wishes" style="margin-top:18px">精選許願清單（每一行一則，會顯示在首頁「許願或回饋專區」視窗中）</label>
+        <textarea id="f_wishes" placeholder="例如：\n想吃梁社漢排骨\n下午茶許願五十嵐">${escapeHtml(list)}</textarea>
+        <div class="hint">設定完成後，記得按選單的「儲存並發布」同步到前台，前台會自動即時更新。</div>
+        <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
+    }
+    if (id === 'announcements'){
+      workingAnnouncements = (currentData.announcements || []).map(a => ({ ...a }));
+      return announcementsBodyHtml();
+    }
+    if (id === 'password'){
+      return `
+        <div class="hint" style="margin-top:0">原始密碼會預設儲存於瀏覽器的快取，修改密碼完成後按選單的「儲存並發布」才會同步到系統。</div>
+        <div class="field">
+          <label for="f_curPw">目前密碼</label>
+          <input type="password" id="f_curPw" placeholder="請輸入目前密碼">
+        </div>
+        <div class="field">
+          <label for="f_newPw1">新密碼</label>
+          <input type="password" id="f_newPw1" placeholder="請輸入新密碼">
+        </div>
+        <div class="field">
+          <label for="f_newPw2">確認新密碼</label>
+          <input type="password" id="f_newPw2" placeholder="請再輸入一次新密碼">
+        </div>
+        <button class="btn-primary" id="applyPwBtn">更新密碼</button>
+        <div class="msg" id="pwMsg"></div>`;
+    }
+    return '';
+  }
+
+  function wireItem(id){
+    if (id === 'weekStart'){
+      document.getElementById('applyBtn').onclick = () => {
+        currentData.weekStart = document.getElementById('f_weekStart').value;
+        showMenu();
+      };
+    } else if (id.startsWith('day')){
+      const i = parseInt(id.replace('day',''));
+      document.getElementById('applyBtn').onclick = () => {
+        currentData.days[i].lunch = document.getElementById('f_lunch').value.trim();
+        currentData.days[i].lunchLink = document.getElementById('f_lunchLink').value.trim();
+        currentData.days[i].drink = document.getElementById('f_drink').value.trim();
+        currentData.days[i].drinkLink = document.getElementById('f_drinkLink').value.trim();
+        showMenu();
+      };
+      document.getElementById('markHolidayBtn').onclick = () => {
+        const d = currentData.days[i];
+        if (d.lunch !== '國定假日'){
+          d._prevLunch = d.lunch || '';
+          d._prevLunchLink = d.lunchLink || '';
+          d._prevDrink = d.drink || '';
+          d._prevDrinkLink = d.drinkLink || '';
+        }
+        d.lunch = '國定假日';
+        d.lunchLink = '';
+        d.drink = '';
+        d.drinkLink = '';
+        document.getElementById('f_lunch').value = '國定假日';
+        document.getElementById('f_lunchLink').value = '';
+        document.getElementById('f_drink').value = '';
+        document.getElementById('f_drinkLink').value = '';
+        showMenu();
+      };
+      document.getElementById('unmarkHolidayBtn').onclick = () => {
+        const d = currentData.days[i];
+        d.lunch = d._prevLunch || '';
+        d.lunchLink = d._prevLunchLink || '';
+        d.drink = d._prevDrink || '';
+        d.drinkLink = d._prevDrinkLink || '';
+        delete d._prevLunch;
+        delete d._prevLunchLink;
+        delete d._prevDrink;
+        delete d._prevDrinkLink;
+        showMenu();
+      };
+      document.getElementById('clearDayBtn').onclick = () => {
+        if (!confirm(`確定要清除${DAY_NAMES[i]}的中餐與下午茶品項嗎？`)) return;
+        currentData.days[i] = { lunch:'', lunchLink:'', drink:'', drinkLink:'' };
+        showMenu();
+      };
+    } else if (id === 'notes'){
+      document.getElementById('applyBtn').onclick = () => {
+        currentData.notes = document.getElementById('f_notes').value
+          .split('\n').map(s => s.trim()).filter(Boolean);
+        showMenu();
+      };
+    } else if (id === 'orderLink'){
+      document.getElementById('applyBtn').onclick = () => {
+        currentData.orderLink = document.getElementById('f_orderLink').value.trim();
+        showMenu();
+      };
+    } else if (id === 'todayBar'){
+      document.getElementById('applyBtn').onclick = () => {
+        currentData.pickupInfo = document.getElementById('f_pickupInfo').value.trim();
+        currentData.deadlineText = document.getElementById('f_deadlineText').value.trim();
+        showMenu();
+      };
+    } else if (id === 'styles'){
+      document.getElementById('applyBtn').onclick = () => {
+        const read = (key) => ({
+          fontSize: parseFloat(document.getElementById(`f_${key}Size`).value) || DEFAULT_STYLES[key].fontSize,
+          color: document.getElementById(`f_${key}Color`).value,
+          bold: document.getElementById(`f_${key}Bold`).value === '1'
+        });
+        currentData.styles = { title: read('title'), item: read('item'), notes: read('notes') };
+        showMenu();
+      };
+    } else if (id === 'wishes'){
+      document.getElementById('applyBtn').onclick = () => {
+        currentData.feedbackLink = document.getElementById('f_feedbackLink').value.trim();
+        currentData.wishes = document.getElementById('f_wishes').value
+          .split('\n').map(s => s.trim()).filter(Boolean);
+        showMenu();
+      };
+    } else if (id === 'announcements'){
+      wireAnnouncementsEditor();
+    } else if (id === 'password'){
+      document.getElementById('applyPwBtn').onclick = () => {
+        const cur = document.getElementById('f_curPw').value;
+        const new1 = document.getElementById('f_newPw1').value;
+        const new2 = document.getElementById('f_newPw2').value;
+        const showPwMsg = (text, ok) => {
+          const el = document.getElementById('pwMsg');
+          el.textContent = text;
+          el.className = 'msg show ' + (ok ? 'ok' : 'err');
+        };
+        if (cur !== (currentData.password || DEFAULT_PASSWORD)) { showPwMsg('目前密碼不正確', false); return; }
+        if (!new1) { showPwMsg('請輸入新密碼', false); return; }
+        if (new1 !== new2) { showPwMsg('兩次輸入的新密碼不一致', false); return; }
+        currentData.password = new1;
+        setCachedPassword(new1);
+        showPwMsg('密碼已更新，記得按「儲存並發布」才會同步到 GitHub', true);
+        document.getElementById('f_curPw').value = '';
+        document.getElementById('f_newPw1').value = '';
+        document.getElementById('f_newPw2').value = '';
+      };
+    }
+  }
+
+  let workingAnnouncements = [];
+
+  function announcementsBodyHtml(){
+    const rows = workingAnnouncements.map((a, i) => `
+      <div class="ann-row">
+        <textarea class="ann-text" data-idx="${i}" placeholder="請輸入欲發布的公告內容。">${escapeHtml(a.text)}</textarea>
+        <div class="ann-row-actions">
+          <label class="ann-toggle">
+            <input type="checkbox" class="ann-active" data-idx="${i}" ${a.active ? 'checked' : ''}>
+            顯示中（取消勾選＝關閉此則）
+          </label>
+          <button type="button" class="ann-delete" data-idx="${i}">刪除</button>
+        </div>
+      </div>`).join('');
+    return `
+      <div class="hint" style="margin-top:0">緊急公告會在使用者開啟首頁時，以「置中彈出視窗」顯示，使用者可點選「✕」關閉當次顯示，關閉後仍可透過首頁左上角的「緊急公告」按鈕隨時重新開啟。公告可新增多則，並支援個別開關、編輯及刪除。</div>
+      <div id="annList">${rows || '<div class="ann-empty">目前尚無公告，請按下方新增一則。</div>'}</div>
+      <button class="btn-secondary" id="addAnnBtn" type="button" style="margin-top:14px">＋ 新增一則公告</button>
+      <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
+  }
+
+  function syncAnnouncementsFromDom(){
+    document.querySelectorAll('.ann-text').forEach(t => {
+      const i = parseInt(t.dataset.idx, 10);
+      if (workingAnnouncements[i]) workingAnnouncements[i].text = t.value;
+    });
+    document.querySelectorAll('.ann-active').forEach(c => {
+      const i = parseInt(c.dataset.idx, 10);
+      if (workingAnnouncements[i]) workingAnnouncements[i].active = c.checked;
+    });
+  }
+
+  function refreshAnnouncementsBody(){
+    syncAnnouncementsFromDom();
+    document.getElementById('itemBody').innerHTML = announcementsBodyHtml();
+    wireAnnouncementsEditor();
+  }
+
+  function wireAnnouncementsEditor(){
+    document.getElementById('addAnnBtn').onclick = () => {
+      syncAnnouncementsFromDom();
+      workingAnnouncements.push({
+        id: 'ann_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        text: '', active: true, createdAt: new Date().toISOString()
+      });
+      refreshAnnouncementsBody();
+    };
+    document.querySelectorAll('.ann-delete').forEach(btn => {
+      btn.onclick = () => {
+        syncAnnouncementsFromDom();
+        const i = parseInt(btn.dataset.idx, 10);
+        workingAnnouncements.splice(i, 1);
+        refreshAnnouncementsBody();
+      };
+    });
+    document.getElementById('applyBtn').onclick = () => {
+      syncAnnouncementsFromDom();
+      currentData.announcements = workingAnnouncements
+        .filter(a => (a.text || '').trim())
+        .map(a => ({ ...a, text: a.text.trim() }));
+      showMenu();
+    };
+  }
+
+  const ENTER_EXCLUDED_IDS = ['f_lunch', 'f_lunchLink', 'f_drink', 'f_drinkLink'];
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (e.isComposing || e.keyCode === 229) return;
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+    if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'button') return;
+    if (ENTER_EXCLUDED_IDS.includes(el.id)) return;
+
+    e.preventDefault();
+
+    const container = el.closest('.panel') || document;
+    const fields = Array.from(container.querySelectorAll('input'))
+      .filter(i => i.type !== 'checkbox' && i.type !== 'radio' && i.type !== 'button' && i.offsetParent !== null);
+    const idx = fields.indexOf(el);
+
+    if (idx > -1 && idx < fields.length - 1){
+      const next = fields[idx + 1];
+      next.focus();
+      if (typeof next.select === 'function') next.select();
+    } else {
+      const btn = container.querySelector('button.btn-primary');
+      if (btn && !btn.disabled) btn.click();
+    }
+  });
+</script>
+
+</body>
+</html>

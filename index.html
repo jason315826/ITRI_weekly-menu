@@ -245,6 +245,7 @@
   .day-card.is-today a.item-value.linked{ border-color: rgba(255,255,255,0.75); }
   .link-icon{ width: 13px; height: 13px; margin-left: 4px; vertical-align: 2px; opacity: .75; }
 
+  /* ---------- Notes block ---------- */
   .notes{
     margin-top: 32px;
     background: var(--glass-bg);
@@ -301,6 +302,7 @@
     color: var(--ink-soft); font-size: 14.5px;
   }
 
+  /* ---------- 許願或回饋專區 ---------- */
   .wish-fab{
     position: fixed; left: 22px; bottom: 22px;
     height: 54px; padding: 0 20px; border-radius: 999px;
@@ -372,6 +374,7 @@
   .wish-link-btn svg{ width: 16px; height: 16px; }
   .wish-hint{ font-size: 12px; color: var(--ink-soft); opacity: .75; margin-top: 12px; text-align: center; line-height: 1.6; }
 
+  /* ---------- 緊急公告（置中彈窗） ---------- */
   .announce-overlay{
     display: none; position: fixed; inset: 0; z-index: 120;
     background: rgba(15, 23, 42, 0.45);
@@ -440,6 +443,24 @@
     .wish-fab{ left: 16px; bottom: 16px; height: 48px; padding: 0 16px; font-size: 13px; }
   }
 
+  /* ---------- 附加實用功能（維持原本毛玻璃設計） ---------- */
+  .util-bar{
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    margin-top: 14px;
+  }
+  .util-btn{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink);
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(31, 38, 135, 0.05);
+    transition: all .2s ease;
+  }
+  .util-btn:hover{ background: var(--glass-bg-hover); transform: translateY(-1px); }
+  .util-btn svg{ width: 14px; height: 14px; color: var(--accent); }
+
   .today-strip{
     display: none;
     flex-direction: column; gap: 12px;
@@ -459,7 +480,9 @@
     font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
   }
   .today-meta{ color: var(--ink-soft); font-size: 12.5px; }
-  .today-meals{ display: flex; flex-direction: column; gap: 8px; }
+  .today-meals{
+    display: flex; flex-direction: column; gap: 8px;
+  }
   .today-meal-row{
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     background: rgba(255, 255, 255, 0.48);
@@ -467,15 +490,23 @@
     border-radius: 14px;
     padding: 10px 14px;
   }
-  :root[data-theme="dark"] .today-meal-row{ background: rgba(15, 23, 42, 0.38); }
-  .today-meal-info{ display: flex; align-items: center; gap: 8px; font-size: 14px; flex: 1; min-width: 180px; }
+  :root[data-theme="dark"] .today-meal-row{
+    background: rgba(15, 23, 42, 0.38);
+  }
+  .today-meal-info{
+    display: flex; align-items: center; gap: 8px; font-size: 14px; flex: 1; min-width: 180px;
+  }
   .today-meal-label{
     font-size: 12px; font-weight: 700; color: var(--accent);
     background: rgba(99, 102, 241, 0.12);
     padding: 2px 9px; border-radius: 999px; white-space: nowrap;
   }
-  :root[data-theme="dark"] .today-meal-label{ color: #A5B4FC; background: rgba(99, 102, 241, 0.22); }
-  .today-meal-name{ font-weight: 700; color: var(--ink); word-break: break-word; }
+  :root[data-theme="dark"] .today-meal-label{
+    color: #A5B4FC; background: rgba(99, 102, 241, 0.22);
+  }
+  .today-meal-name{
+    font-weight: 700; color: var(--ink); word-break: break-word;
+  }
   .today-actions{ display: flex; align-items: center; gap: 8px; }
   .mini-btn{
     background: var(--glass-bg-hover); color: var(--ink);
@@ -505,6 +536,7 @@
   }
   .card-tool-btn:hover{ opacity: .82; }
 
+
   .live-badge{
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 11.5px; font-weight: 600; color: #059669;
@@ -524,6 +556,7 @@
     50%{ opacity: .45; transform: scale(0.85); }
   }
 
+
   .today-strip-order{
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--accent-grad); color: #FFFFFF;
@@ -534,8 +567,8 @@
   }
   .today-strip-order:hover{ transform: translateY(-1px); box-shadow: 0 10px 22px rgba(99, 102, 241, 0.38); }
   .today-strip-order svg{ width: 14px; height: 14px; }
+
 </style>
-</head>
 <body>
 
 <svg width="0" height="0" style="position:absolute">
@@ -663,6 +696,7 @@
     { num: '伍', name: '週五' }
   ];
 
+  // ---------- 深色模式切換 ----------
   (function(){
     const btn = document.getElementById('themeToggle');
     if (!btn) return;
@@ -849,6 +883,7 @@
   });
   window.addEventListener('focus', () => loadMenu(true));
 
+  // ---------- 緊急公告（置中彈窗） ----------
   function renderAnnouncements(list){
     const overlay = document.getElementById('announceOverlay');
     const listEl = document.getElementById('announceList');
@@ -886,6 +921,7 @@
     }
   }
 
+  // ---------- 許願或回饋專區 ----------
   const wishFab = document.getElementById('wishFab');
   const wishOverlay = document.getElementById('wishOverlay');
   const wishClose = document.getElementById('wishClose');
@@ -917,6 +953,7 @@
   wishClose.addEventListener('click', () => wishOverlay.classList.remove('open'));
   wishOverlay.addEventListener('click', (e) => { if (e.target === wishOverlay) wishOverlay.classList.remove('open'); });
 
+  // ---------- 附加實用功能：今日焦點、一鍵複製、行事曆匯出 ----------
   let latestMenuData = null;
   let latestDates = [];
 
@@ -946,6 +983,22 @@
       toast.style.opacity = '0';
       toast.style.transform = 'translateX(-50%) translateY(12px)';
     }, 2400);
+  }
+
+  function copyText(text, okMsg){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(() => showToastMessage(okMsg)).catch(() => fallbackCopy(text, okMsg));
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, okMsg){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); showToastMessage(okMsg); }catch(e){}
+    document.body.removeChild(ta);
   }
 
   function renderTodayStrip(data, dates, today){
@@ -987,6 +1040,70 @@
     strip.style.display = 'flex';
   }
 
+  function buildDaySummary(dayObj, dateObj, idx){
+    const mmdd = `${pad2(dateObj.getMonth()+1)}/${pad2(dateObj.getDate())}`;
+    const lines = [`【${mmdd} ${DAY_META[idx].name}】`];
+    if (dayObj.lunch) lines.push(`中餐：${dayObj.lunch}`);
+    if (dayObj.drink) lines.push(`下午茶：${dayObj.drink}`);
+    if (!dayObj.lunch && !dayObj.drink) lines.push('尚無品項');
+    return lines.join('\n');
+  }
+
+  function downloadIcsForDay(data, dayObj, dateObj, idx){
+    const y = dateObj.getFullYear();
+    const m = pad2(dateObj.getMonth()+1);
+    const d = pad2(dateObj.getDate());
+    const dtStart = `${y}${m}${d}T120000`;
+    const dtEnd = `${y}${m}${d}T123000`;
+    const summary = `呷奔取餐（${DAY_META[idx].name}）：${dayObj.lunch || dayObj.drink || '團購'}`;
+    const desc = [dayObj.lunch ? `中餐：${dayObj.lunch}` : '', dayObj.drink ? `下午茶：${dayObj.drink}` : ''].filter(Boolean).join(' / ');
+    const loc = data.pickupInfo || '51館201室 (18899)';
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Chiaben//Menu//ZH',
+      'BEGIN:VEVENT',
+      `UID:chiaben-${y}${m}${d}-${idx}@itri`,
+      `DTSTART:${dtStart}`,
+      `DTEND:${dtEnd}`,
+      `SUMMARY:${summary}`,
+      `DESCRIPTION:${desc}`,
+      `LOCATION:${loc}`,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chiaben-${y}${m}${d}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToastMessage('已下載行事曆提醒 (.ics)');
+  }
+
+  function attachCardTools(data, dates){
+    const cards = document.querySelectorAll('#deck .day-card');
+    cards.forEach((card, i) => {
+      const dayObj = (data.days || [])[i];
+      const dateObj = dates[i];
+      if (!dayObj || !dateObj) return;
+      const tools = document.createElement('div');
+      tools.className = 'card-tools';
+      tools.innerHTML = `<button type="button" class="card-tool-btn act-copy">複製</button><button type="button" class="card-tool-btn act-ics">行事曆</button>`;
+      tools.querySelector('.act-copy').onclick = () => {
+        copyText(buildDaySummary(dayObj, dateObj, i), `已複製${DAY_META[i].name}菜單`);
+      };
+      tools.querySelector('.act-ics').onclick = () => {
+        downloadIcsForDay(data, dayObj, dateObj, i);
+      };
+      card.appendChild(tools);
+    });
+  }
+
+  // ---------- PWA：註冊 Service Worker（離線快取） ----------
   if ('serviceWorker' in navigator){
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});

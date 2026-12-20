@@ -1,13 +1,17 @@
 // 呷奔 PWA Service Worker
-const CACHE_VERSION = 'v14-glass';
+const CACHE_VERSION = 'v15-glass';
 const CACHE_NAME = `chiaben-${CACHE_VERSION}`;
 
 const APP_SHELL = [
   './',
   './index.html',
+  './admin.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon-152.png',
+  './icons/apple-touch-icon-167.png',
   './icons/apple-touch-icon-180.png'
 ];
 

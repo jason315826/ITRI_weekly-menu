@@ -626,6 +626,10 @@
           <input type="url" id="f_drinkLink" value="${escapeHtml(d.drinkLink)}" placeholder=" ">
         </div>
 
+        <div class="row">
+          <button class="btn-secondary" id="markHolidayBtn" type="button">一鍵標記為國定假日</button>
+          <button class="btn-secondary" id="unmarkHolidayBtn" type="button">取消國定假日</button>
+        </div>
         <button class="btn-primary" id="applyBtn">儲存並返回選單</button>
         <button class="btn-secondary" id="clearDayBtn">清除本日品項</button>`;
     }
@@ -641,7 +645,15 @@
           <label for="f_orderLink">訂餐系統按鈕連結</label>
           <input type="url" id="f_orderLink" value="${escapeHtml(currentData.orderLink)}" placeholder="https://...">
         </div>
-        <div class="hint">此按鈕可連結至揪團系統。</div>
+        <div class="field">
+          <label for="f_pickupInfo">取餐地點 / 分機</label>
+          <input type="text" id="f_pickupInfo" value="${escapeHtml(currentData.pickupInfo || '')}" placeholder="例如：51館201室 (18899)">
+        </div>
+        <div class="field">
+          <label for="f_deadlineText">訂餐截止提示</label>
+          <input type="text" id="f_deadlineText" value="${escapeHtml(currentData.deadlineText || '')}" placeholder="例如：每日 10:00 前">
+        </div>
+        <div class="hint">此按鈕可連結至揪團系統；取餐地點與截止時間會顯示於前台「今日焦點列」與行事曆匯出。</div>
         <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
     }
     if (id === 'styles'){
@@ -721,6 +733,36 @@
         currentData.days[i].drinkLink = document.getElementById('f_drinkLink').value.trim();
         showMenu();
       };
+      document.getElementById('markHolidayBtn').onclick = () => {
+        const d = currentData.days[i];
+        if (d.lunch !== '國定假日'){
+          d._prevLunch = d.lunch || '';
+          d._prevLunchLink = d.lunchLink || '';
+          d._prevDrink = d.drink || '';
+          d._prevDrinkLink = d.drinkLink || '';
+        }
+        d.lunch = '國定假日';
+        d.lunchLink = '';
+        d.drink = '';
+        d.drinkLink = '';
+        document.getElementById('f_lunch').value = '國定假日';
+        document.getElementById('f_lunchLink').value = '';
+        document.getElementById('f_drink').value = '';
+        document.getElementById('f_drinkLink').value = '';
+        showMenu();
+      };
+      document.getElementById('unmarkHolidayBtn').onclick = () => {
+        const d = currentData.days[i];
+        d.lunch = d._prevLunch || '';
+        d.lunchLink = d._prevLunchLink || '';
+        d.drink = d._prevDrink || '';
+        d.drinkLink = d._prevDrinkLink || '';
+        delete d._prevLunch;
+        delete d._prevLunchLink;
+        delete d._prevDrink;
+        delete d._prevDrinkLink;
+        showMenu();
+      };
       document.getElementById('clearDayBtn').onclick = () => {
         if (!confirm(`確定要清除${DAY_NAMES[i]}的中餐與下午茶品項嗎？`)) return;
         currentData.days[i] = { lunch:'', lunchLink:'', drink:'', drinkLink:'' };
@@ -735,6 +777,8 @@
     } else if (id === 'orderLink'){
       document.getElementById('applyBtn').onclick = () => {
         currentData.orderLink = document.getElementById('f_orderLink').value.trim();
+        currentData.pickupInfo = document.getElementById('f_pickupInfo').value.trim();
+        currentData.deadlineText = document.getElementById('f_deadlineText').value.trim();
         showMenu();
       };
     } else if (id === 'styles'){

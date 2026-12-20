@@ -441,6 +441,102 @@
     .announce-fab{ top: auto; bottom: 88px; left: 18px; }
     .wish-fab{ left: 16px; bottom: 16px; height: 48px; padding: 0 16px; font-size: 13px; }
   }
+
+  /* ---------- 附加實用功能（維持原本毛玻璃設計） ---------- */
+  .util-bar{
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    margin-top: 14px;
+  }
+  .util-btn{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink);
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(31, 38, 135, 0.05);
+    transition: all .2s ease;
+  }
+  .util-btn:hover{ background: var(--glass-bg-hover); transform: translateY(-1px); }
+  .util-btn svg{ width: 14px; height: 14px; color: var(--accent); }
+
+  .today-strip{
+    display: none;
+    align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 14px 20px; margin-bottom: 18px;
+    box-shadow: var(--glass-shadow);
+  }
+  .today-strip-main{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13.5px; }
+  .today-badge{
+    background: var(--accent-grad); color: #FFFFFF;
+    font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  }
+  .today-meta{ color: var(--ink-soft); font-size: 12.5px; }
+  .today-actions{ display: flex; align-items: center; gap: 8px; }
+  .mini-btn{
+    background: var(--glass-bg-hover); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all .18s ease;
+  }
+  .mini-btn:hover{ border-color: var(--accent); color: var(--accent); }
+
+  .card-tools{
+    display: flex; gap: 6px; margin-top: 14px; padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .day-card.is-today .card-tools{ border-top-color: rgba(255,255,255,0.22); }
+  .card-tool-btn{
+    flex: 1; background: rgba(255,255,255,0.22); color: inherit;
+    border: 1px solid rgba(255,255,255,0.25); border-radius: 10px;
+    padding: 5px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: opacity .18s ease, background .18s ease;
+  }
+  .day-card:not(.is-today) .card-tool-btn{
+    background: rgba(255,255,255,0.45); color: var(--ink-soft);
+    border-color: var(--line);
+  }
+  :root[data-theme="dark"] .day-card:not(.is-today) .card-tool-btn{
+    background: rgba(15,23,42,0.35); color: var(--ink-soft);
+  }
+  .card-tool-btn:hover{ opacity: .82; }
+
+
+  .live-badge{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 600; color: #059669;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px; padding: 6px 12px;
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);
+  }
+  :root[data-theme="dark"] .live-badge{ color: #34D399; }
+  .live-dot{
+    width: 7px; height: 7px; border-radius: 50%; background: #10B981;
+    animation: livePulse 1.8s ease-in-out infinite;
+  }
+  @keyframes livePulse{
+    0%, 100%{ opacity: 1; transform: scale(1); }
+    50%{ opacity: .45; transform: scale(0.85); }
+  }
+
+
+  .today-strip-order{
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-grad); color: #FFFFFF;
+    text-decoration: none; font-size: 12.5px; font-weight: 700;
+    padding: 7px 16px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .today-strip-order:hover{ transform: translateY(-1px); box-shadow: 0 10px 22px rgba(99, 102, 241, 0.38); }
+  .today-strip-order svg{ width: 14px; height: 14px; }
+
 </style>
 <body>
 
@@ -496,6 +592,7 @@
 
 <div class="wrap">
   <div class="top-actions">
+    <span class="live-badge" title="每 2 秒自動檢查更新"><span class="live-dot"></span>即時同步中</span>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色模式">
       <svg class="icon-sun"><use href="#icon-sun"/></svg>
       <svg class="icon-moon"><use href="#icon-moon"/></svg>
@@ -512,6 +609,14 @@
       <span><svg class="icon"><use href="#icon-cup"/></svg>下午茶/飲料</span>
     </div>
   </header>
+
+  <div class="today-strip" id="todayStrip">
+    <div class="today-strip-main" id="todayStripText"></div>
+    <a class="today-strip-order" id="todayStripOrderBtn" style="display:none" target="_blank" rel="noopener">
+      <svg><use href="#icon-plus"/></svg>
+      一鍵訂餐
+    </a>
+  </div>
 
   <div class="deck" id="deck">
     <div class="loading">菜單載入中…</div>
@@ -690,6 +795,8 @@
       fab.style.display = 'inline-flex';
     }
 
+    latestMenuData = data;
+    renderTodayStrip(data, dates, today);
     renderWishes(data.wishes, data.feedbackLink);
     renderAnnouncements(Array.isArray(data.announcements) ? data.announcements : []);
   }
@@ -823,6 +930,147 @@
   wishFab.addEventListener('click', () => wishOverlay.classList.add('open'));
   wishClose.addEventListener('click', () => wishOverlay.classList.remove('open'));
   wishOverlay.addEventListener('click', (e) => { if (e.target === wishOverlay) wishOverlay.classList.remove('open'); });
+
+  // ---------- 附加實用功能：今日焦點、一鍵複製、行事曆匯出 ----------
+  let latestMenuData = null;
+  let latestDates = [];
+
+  function showToastMessage(msg){
+    let toast = document.getElementById('liveUpdateToast');
+    if (!toast){
+      toast = document.createElement('div');
+      toast.id = 'liveUpdateToast';
+      toast.style.cssText = `
+        position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(12px);
+        background: var(--accent-grad); color: #FFFFFF;
+        font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+        padding: 10px 22px; border-radius: 999px; z-index: 200;
+        box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+        opacity: 0; transition: opacity .35s ease, transform .35s ease;
+        pointer-events: none;
+      `;
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    clearTimeout(toast._hideTimer);
+    requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+    });
+    toast._hideTimer = setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(-50%) translateY(12px)';
+    }, 2400);
+  }
+
+  function copyText(text, okMsg){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(() => showToastMessage(okMsg)).catch(() => fallbackCopy(text, okMsg));
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, okMsg){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); showToastMessage(okMsg); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  function renderTodayStrip(data, dates, today){
+    latestDates = dates;
+    const strip = document.getElementById('todayStrip');
+    const textEl = document.getElementById('todayStripText');
+    const idx = dates.findIndex(dt => isSameDate(dt, today));
+    if (idx === -1 || !data.days || !data.days[idx]){
+      strip.style.display = 'none';
+      return;
+    }
+    const d = data.days[idx];
+    const parts = [];
+    if (d.lunch) parts.push(`中餐：${d.lunch}`);
+    if (d.drink) parts.push(`下午茶：${d.drink}`);
+    const summary = parts.length ? parts.join(' ｜ ') : '尚未設定品項';
+    const pickup = data.pickupInfo ? `取餐：${data.pickupInfo}` : '';
+    const deadline = data.deadlineText ? `截止：${data.deadlineText}` : '';
+    const meta = [pickup, deadline].filter(Boolean).join('・');
+    textEl.innerHTML = `<span class="today-badge">今日 ${DAY_META[idx].name}</span><strong>${escapeHtmlBasic(summary)}</strong>${meta ? `<span class="today-meta">${escapeHtmlBasic(meta)}</span>` : ''}`;
+    const orderBtn = document.getElementById('todayStripOrderBtn');
+    if (orderBtn){
+      if (data.orderLink && data.orderLink.trim()){
+        orderBtn.href = data.orderLink.trim();
+        orderBtn.style.display = 'inline-flex';
+      } else {
+        orderBtn.style.display = 'none';
+      }
+    }
+    strip.style.display = 'flex';
+  }
+
+  function buildDaySummary(dayObj, dateObj, idx){
+    const mmdd = `${pad2(dateObj.getMonth()+1)}/${pad2(dateObj.getDate())}`;
+    const lines = [`【${mmdd} ${DAY_META[idx].name}】`];
+    if (dayObj.lunch) lines.push(`中餐：${dayObj.lunch}`);
+    if (dayObj.drink) lines.push(`下午茶：${dayObj.drink}`);
+    if (!dayObj.lunch && !dayObj.drink) lines.push('尚無品項');
+    return lines.join('\n');
+  }
+
+  function downloadIcsForDay(data, dayObj, dateObj, idx){
+    const y = dateObj.getFullYear();
+    const m = pad2(dateObj.getMonth()+1);
+    const d = pad2(dateObj.getDate());
+    const dtStart = `${y}${m}${d}T120000`;
+    const dtEnd = `${y}${m}${d}T123000`;
+    const summary = `呷奔取餐（${DAY_META[idx].name}）：${dayObj.lunch || dayObj.drink || '團購'}`;
+    const desc = [dayObj.lunch ? `中餐：${dayObj.lunch}` : '', dayObj.drink ? `下午茶：${dayObj.drink}` : ''].filter(Boolean).join(' / ');
+    const loc = data.pickupInfo || '51館201室 (18899)';
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Chiaben//Menu//ZH',
+      'BEGIN:VEVENT',
+      `UID:chiaben-${y}${m}${d}-${idx}@itri`,
+      `DTSTART:${dtStart}`,
+      `DTEND:${dtEnd}`,
+      `SUMMARY:${summary}`,
+      `DESCRIPTION:${desc}`,
+      `LOCATION:${loc}`,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chiaben-${y}${m}${d}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToastMessage('已下載行事曆提醒 (.ics)');
+  }
+
+  function attachCardTools(data, dates){
+    const cards = document.querySelectorAll('#deck .day-card');
+    cards.forEach((card, i) => {
+      const dayObj = (data.days || [])[i];
+      const dateObj = dates[i];
+      if (!dayObj || !dateObj) return;
+      const tools = document.createElement('div');
+      tools.className = 'card-tools';
+      tools.innerHTML = `<button type="button" class="card-tool-btn act-copy">複製</button><button type="button" class="card-tool-btn act-ics">行事曆</button>`;
+      tools.querySelector('.act-copy').onclick = () => {
+        copyText(buildDaySummary(dayObj, dateObj, i), `已複製${DAY_META[i].name}菜單`);
+      };
+      tools.querySelector('.act-ics').onclick = () => {
+        downloadIcsForDay(data, dayObj, dateObj, i);
+      };
+      card.appendChild(tools);
+    });
+  }
 
   // ---------- PWA：註冊 Service Worker（離線快取） ----------
   if ('serviceWorker' in navigator){

@@ -436,6 +436,8 @@
       });
       if (!currentData.password) currentData.password = DEFAULT_PASSWORD;
       if (!Array.isArray(currentData.wheelOptions)) currentData.wheelOptions = [];
+      if (!Array.isArray(currentData.wishes)) currentData.wishes = [];
+      if (currentData.feedbackLink === undefined) currentData.feedbackLink = '';
       if (!Array.isArray(currentData.announcements)) currentData.announcements = [];
 
       if (pendingPassword === currentData.password) {
@@ -485,8 +487,13 @@
       { id: 'orderLink', title: '訂餐系統按鈕連結',
         preview: currentData.orderLink ? truncate(currentData.orderLink, 34) : '（未設定）' },
       { id: 'styles', title: '文字樣式設定', preview: '標題／品項／備註的字級、顏色、粗細' },
-      { id: 'wheelOptions', title: '轉盤選項',
-        preview: (currentData.wheelOptions && currentData.wheelOptions.length) ? `共 ${currentData.wheelOptions.length} 項` : '（未設定）' },
+      { id: 'wishes', title: '許願或回饋專區',
+        preview: (() => {
+          const wc = (currentData.wishes || []).length;
+          const hasLink = !!(currentData.feedbackLink && currentData.feedbackLink.trim());
+          if (!wc && !hasLink) return '（未設定）';
+          return (hasLink ? '已設表單連結' : '未設連結') + (wc ? `｜共 ${wc} 則許願` : '');
+        })() },
       { id: 'announcements', title: '緊急公告',
         preview: (() => {
           const list = currentData.announcements || [];
@@ -579,7 +586,7 @@
     if (id === 'notes') return '備註';
     if (id === 'orderLink') return '訂餐系統按鈕連結';
     if (id === 'styles') return '文字樣式設定';
-    if (id === 'wheelOptions') return '轉盤選項（今天吃什麼）';
+    if (id === 'wishes') return '許願或回饋專區';
     if (id === 'announcements') return '緊急公告（彈幕通知）';
     if (id === 'password') return '密碼設定';
     return '';
@@ -662,13 +669,16 @@
         ${section('notes', '備註文字')}
         <button class="btn-primary" id="applyBtn" style="margin-top:22px">儲存並返回選單</button>`;
     }
-    if (id === 'wheelOptions'){
-      const list = (currentData.wheelOptions || []).join('\n');
+    if (id === 'wishes'){
+      const list = (currentData.wishes || []).join('\n');
       return `
-        <label for="f_wheelOptions">每一行請列為一個轉盤選項，首頁的轉盤將依此清單顯示。</label>
-        <textarea id="f_wheelOptions" placeholder="例如：\n八方雲集\n竹美港式燒臘\n麥當勞">${escapeHtml(list)}</textarea>
-        <button class="btn-secondary" id="importFromMenuBtn" style="margin-top:14px">匯入本週菜單選項</button>
-        <div class="hint">匯入本週五天中餐，重複品項及未設定餐點將自動排除，已存在於清單中的品項不會重複加入。</div>
+        <div class="field">
+          <label for="f_feedbackLink">回饋 / 許願表單連結</label>
+          <input type="url" id="f_feedbackLink" value="${escapeHtml(currentData.feedbackLink || '')}" placeholder="https://forms.gle/...（選填）">
+        </div>
+        <label for="f_wishes" style="margin-top:18px">精選許願清單（每一行一則，會顯示在首頁「許願或回饋專區」視窗中）</label>
+        <textarea id="f_wishes" placeholder="例如：\n想吃梁社漢排骨\n下午茶許願五十嵐">${escapeHtml(list)}</textarea>
+        <div class="hint">設定完成後，記得按選單的「儲存並發布」同步到前台，前台會自動即時更新。</div>
         <button class="btn-primary" id="applyBtn">儲存並返回選單</button>`;
     }
     if (id === 'announcements'){
@@ -737,24 +747,12 @@
         currentData.styles = { title: read('title'), item: read('item'), notes: read('notes') };
         showMenu();
       };
-    } else if (id === 'wheelOptions'){
+    } else if (id === 'wishes'){
       document.getElementById('applyBtn').onclick = () => {
-        currentData.wheelOptions = document.getElementById('f_wheelOptions').value
+        currentData.feedbackLink = document.getElementById('f_feedbackLink').value.trim();
+        currentData.wishes = document.getElementById('f_wishes').value
           .split('\n').map(s => s.trim()).filter(Boolean);
         showMenu();
-      };
-      document.getElementById('importFromMenuBtn').onclick = () => {
-        const ta = document.getElementById('f_wheelOptions');
-        const existing = ta.value.split('\n').map(s => s.trim()).filter(Boolean);
-        const seen = new Set(existing);
-        (currentData.days || []).forEach(d => {
-          const name = (d.lunch || '').trim();
-          if (name && !seen.has(name)){
-            seen.add(name);
-            existing.push(name);
-          }
-        });
-        ta.value = existing.join('\n');
       };
     } else if (id === 'announcements'){
       wireAnnouncementsEditor();

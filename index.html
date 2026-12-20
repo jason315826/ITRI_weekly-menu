@@ -17,6 +17,547 @@
 <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script>
+  // 在畫面渲染前先套用已儲存的主題設定，避免閃爍。預設為淺色模式。
+  (function(){
+    try{
+      if (localStorage.getItem('themePreference') === 'dark'){
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    }catch(e){}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #1E293B;
+    --ink-soft: #475569;
+    --bg-base: #EEF2FF;
+    --glass-bg: rgba(255, 255, 255, 0.58);
+    --glass-bg-hover: rgba(255, 255, 255, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.72);
+    --glass-shadow: 0 12px 36px rgba(31, 38, 135, 0.08);
+    --glass-shadow-hover: 0 18px 42px rgba(31, 38, 135, 0.13);
+    --accent: #6366F1;
+    --accent-2: #EC4899;
+    --accent-grad: linear-gradient(135deg, #6366F1 0%, #8B5CF6 55%, #EC4899 100%);
+    --accent-text: #FFFFFF;
+    --line: rgba(30, 41, 59, 0.09);
+    --rose: #E11D48;
+    --gold: #F59E0B;
+    --blob-1: rgba(165, 180, 252, 0.65);
+    --blob-2: rgba(249, 168, 212, 0.55);
+    --blob-3: rgba(125, 211, 252, 0.58);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"]{
+    --ink: #F1F5F9;
+    --ink-soft: #CBD5E1;
+    --bg-base: #0F172A;
+    --glass-bg: rgba(30, 41, 59, 0.52);
+    --glass-bg-hover: rgba(30, 41, 59, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    --glass-shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.48);
+    --line: rgba(255, 255, 255, 0.1);
+    --blob-1: rgba(79, 70, 229, 0.38);
+    --blob-2: rgba(190, 24, 93, 0.28);
+    --blob-3: rgba(14, 165, 233, 0.28);
+    color-scheme: dark;
+  }
+
+  *{ box-sizing: border-box; }
+  body{
+    margin: 0;
+    background: var(--bg-base);
+    color: var(--ink);
+    font-family: 'Noto Sans TC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    transition: background-color .35s ease, color .35s ease;
+  }
+
+  /* 背景柔和極光漸層球 */
+  body::before, body::after{
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: -1;
+    pointer-events: none;
+  }
+  body::before{
+    width: 520px; height: 520px;
+    top: -140px; left: -120px;
+    background: radial-gradient(circle, var(--blob-1) 0%, var(--blob-3) 60%, transparent 100%);
+  }
+  body::after{
+    width: 480px; height: 480px;
+    bottom: -140px; right: -100px;
+    background: radial-gradient(circle, var(--blob-2) 0%, var(--blob-1) 65%, transparent 100%);
+  }
+
+  .wrap{ max-width: 1220px; margin: 0 auto; padding: 56px 22px 80px; position: relative; }
+
+  .top-actions{
+    position: absolute; top: 22px; right: 22px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .admin-link{
+    font-size: 12.5px; letter-spacing: 0.04em; color: var(--ink);
+    text-decoration: none; font-weight: 500;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 7px 16px;
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);
+    transition: all .22s ease;
+  }
+  .admin-link:hover{ background: var(--glass-bg-hover); transform: translateY(-1px); }
+
+  .theme-toggle{
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; padding: 0;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    color: var(--ink); cursor: pointer;
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);
+    transition: all .22s ease;
+  }
+  .theme-toggle:hover{ background: var(--glass-bg-hover); transform: translateY(-1px); }
+  .theme-toggle svg{ width: 16px; height: 16px; display: block; }
+  .theme-toggle .icon-moon{ display: none; }
+  :root[data-theme="dark"] .theme-toggle .icon-sun{ display: none; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon{ display: block; }
+
+  header{ text-align: center; margin-bottom: 48px; animation: fadeUp .7s ease both; }
+  .eyebrow{
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.24em;
+    color: var(--accent);
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 6px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.1);
+  }
+  h1{
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: var(--title-weight, 900);
+    font-size: var(--title-font-size, clamp(34px, 5.5vw, 54px));
+    line-height: 1.2;
+    margin: 0 0 12px;
+    color: var(--title-color, var(--ink));
+    letter-spacing: 0.02em;
+  }
+  .date-range{ font-size: 14.5px; color: var(--ink-soft); letter-spacing: 0.04em; font-weight: 500; }
+  .legend{
+    display: inline-flex; justify-content: center; gap: 22px; margin-top: 22px;
+    font-size: 13px; color: var(--ink-soft); font-weight: 500;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 8px 20px;
+  }
+  .legend span{ display: flex; align-items: center; gap: 6px; }
+  .legend svg{ width: 16px; height: 16px; color: var(--accent); }
+
+  .deck{
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .day-card{
+    position: relative;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 26px 20px 28px;
+    box-shadow: var(--glass-shadow);
+    animation: fadeUp .7s ease both;
+    transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  .day-card:hover{
+    background: var(--glass-bg-hover);
+    transform: translateY(-4px);
+    box-shadow: var(--glass-shadow-hover);
+  }
+  .day-card.is-today{
+    background: var(--accent-grad);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: var(--accent-text);
+    box-shadow: 0 18px 40px rgba(99, 102, 241, 0.32);
+  }
+  .day-card.is-today:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 22px 46px rgba(99, 102, 241, 0.4);
+  }
+  .day-card.is-today .num{ color: rgba(255, 255, 255, 0.85); }
+  .day-card.is-today .day-name{ color: #FFFFFF; }
+  .day-card.is-today .day-date{ color: rgba(255, 255, 255, 0.78); }
+  .day-card.is-today .item-label{ color: rgba(255, 255, 255, 0.85); }
+  .day-card.is-today .item-value{ color: #FFFFFF; }
+  .day-card.is-today .divider{ background: rgba(255, 255, 255, 0.22); }
+  .day-card.is-today .icon{ color: #FFFFFF; }
+  .day-card.is-today::before{
+    content: "今日";
+    position: absolute; top: 18px; right: 18px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--accent);
+    background: #FFFFFF;
+    border-radius: 999px;
+    padding: 3px 11px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .num{ font-family: 'Noto Serif TC', serif; font-size: 14px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 4px; }
+  .day-name{ font-weight: 900; font-size: 26px; color: var(--ink); margin-bottom: 2px; }
+  .day-date{ font-size: 13px; color: var(--ink-soft); margin-bottom: 22px; font-weight: 500; }
+  .divider{ width: 100%; height: 1px; background: var(--line); margin: 18px 0; }
+  .item{ display: flex; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+  .icon{ flex: 0 0 auto; width: 20px; height: 20px; color: var(--accent); margin-top: 2px; }
+  .item-body{ flex: 1; min-width: 0; }
+  .item-label{ font-size: 11.5px; letter-spacing: 0.06em; color: var(--ink-soft); margin-bottom: 4px; font-weight: 700; }
+  .item-value{
+    font-size: var(--item-font-size, 17.5px);
+    font-weight: var(--item-weight, 700);
+    line-height: 1.45;
+    color: var(--item-color, var(--ink));
+    overflow-wrap: break-word; word-break: break-word;
+    display: inline-block; text-decoration: none;
+  }
+  a.item-value.linked{
+    border-bottom: 2px dashed var(--accent);
+    transition: opacity .2s ease;
+  }
+  a.item-value.linked:hover{ opacity: .75; }
+  .day-card.is-today a.item-value.linked{ border-color: rgba(255,255,255,0.75); }
+  .link-icon{ width: 13px; height: 13px; margin-left: 4px; vertical-align: 2px; opacity: .75; }
+
+  /* ---------- Notes block ---------- */
+  .notes{
+    margin-top: 32px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 26px 30px;
+    box-shadow: var(--glass-shadow);
+  }
+  .notes-title{
+    font-weight: 800;
+    font-size: 16.5px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+  }
+  .notes ul{ margin: 0; padding: 0; list-style: none; }
+  .notes li{
+    font-size: var(--notes-font-size, 15.5px);
+    line-height: 1.9;
+    color: var(--notes-color, var(--ink-soft));
+    font-weight: var(--notes-weight, 500);
+  }
+
+  .footer-meta{
+    margin-top: 20px;
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    opacity: .7;
+  }
+
+  .order-fab{
+    position: fixed; right: 22px; bottom: 22px;
+    background: var(--accent-grad); color: var(--accent-text);
+    padding: 14px 24px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 12px 28px rgba(99, 102, 241, 0.35);
+    transition: transform .2s ease, box-shadow .2s ease;
+    z-index: 50;
+  }
+  .order-fab:hover{ transform: translateY(-3px); box-shadow: 0 16px 34px rgba(99, 102, 241, 0.45); }
+  .order-fab svg{ width: 17px; height: 17px; }
+
+  .loading{
+    grid-column: 1 / -1;
+    text-align: center; padding: 60px 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    color: var(--ink-soft); font-size: 14.5px;
+  }
+
+  /* ---------- 許願或回饋專區 ---------- */
+  .wish-fab{
+    position: fixed; left: 22px; bottom: 22px;
+    height: 54px; padding: 0 20px; border-radius: 999px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    color: var(--accent);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.03em;
+    box-shadow: var(--glass-shadow);
+    transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+    z-index: 50;
+  }
+  .wish-fab:hover{ background: var(--glass-bg-hover); transform: translateY(-3px); box-shadow: var(--glass-shadow-hover); }
+  .wish-fab svg{ width: 20px; height: 20px; }
+
+  .wish-overlay{
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .wish-overlay.open{ display: flex; }
+  .wish-modal{
+    position: relative; width: 100%; max-width: 440px; max-height: 84vh; overflow-y: auto;
+    background: var(--glass-bg-hover);
+    backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    padding: 30px 26px 28px; text-align: left;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    animation: fadeUp .35s ease both;
+  }
+  .wish-close{
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none; font-size: 16px; line-height: 1;
+    color: var(--ink-soft); cursor: pointer; padding: 6px;
+  }
+  .wish-close:hover{ color: var(--ink); }
+  .wish-modal-title{
+    font-weight: 900; font-size: 20px; color: var(--ink);
+    margin: 0 0 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .wish-modal-title svg{ width: 22px; height: 22px; color: var(--accent); }
+  .wish-desc{ font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; margin: 0 0 18px; }
+  .wish-list{ display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .wish-item{
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 12px 15px;
+    font-size: 14px; line-height: 1.65; color: var(--ink);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .wish-empty{
+    font-size: 13.5px; color: var(--ink-soft); text-align: center;
+    padding: 18px 10px; background: var(--glass-bg);
+    border: 1px dashed var(--line); border-radius: 16px; margin-bottom: 18px;
+  }
+  .wish-link-btn{
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 13px 20px; border-radius: 14px;
+    background: var(--accent-grad); color: #FFFFFF;
+    font-size: 14.5px; font-weight: 700; text-decoration: none;
+    box-shadow: 0 10px 24px rgba(99, 102, 241, 0.32);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .wish-link-btn:hover{ transform: translateY(-2px); box-shadow: 0 14px 28px rgba(99, 102, 241, 0.42); }
+  .wish-link-btn svg{ width: 16px; height: 16px; }
+  .wish-hint{ font-size: 12px; color: var(--ink-soft); opacity: .75; margin-top: 12px; text-align: center; line-height: 1.6; }
+
+  /* ---------- 緊急公告（置中彈窗） ---------- */
+  .announce-overlay{
+    display: none; position: fixed; inset: 0; z-index: 120;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .announce-overlay.open{ display: flex; }
+  .announce-modal{
+    position: relative; width: 100%; max-width: 420px;
+    max-height: 82vh; overflow-y: auto;
+    background: var(--glass-bg-hover);
+    backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    padding: 28px 24px 26px; text-align: left;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    animation: fadeUp .35s ease both;
+  }
+  .announce-close{
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; font-size: 16px; line-height: 1;
+    color: var(--ink-soft); cursor: pointer; padding: 6px;
+  }
+  .announce-close:hover{ color: var(--ink); }
+  .announce-head{ display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .announce-head svg{ width: 22px; height: 22px; color: var(--rose); flex: 0 0 auto; }
+  .announce-modal-title{ font-weight: 900; font-size: 19px; color: var(--ink); }
+  .announce-list{ display: flex; flex-direction: column; gap: 12px; }
+  .announce-item{
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--rose);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .announce-tag{
+    display: inline-block; background: var(--rose); color: #FFFFFF;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 2px 9px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .announce-item p{ margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+
+  .announce-fab{
+    display: none; position: fixed; top: 22px; left: 22px; z-index: 55;
+    align-items: center; gap: 6px;
+    background: var(--rose); color: #FFFFFF;
+    border: none; border-radius: 999px; padding: 8px 15px 8px 12px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .announce-fab:hover{ transform: translateY(-2px); box-shadow: 0 12px 24px rgba(225, 29, 72, 0.4); }
+  .announce-fab svg{ width: 16px; height: 16px; }
+
+  @keyframes fadeUp{ from{ opacity: 0; transform: translateY(10px); } to{ opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce){ *{ animation: none !important; transition: none !important; } }
+  :focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 980px){ .deck{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px){
+    .deck{ grid-template-columns: 1fr; gap: 14px; }
+    .top-actions{ position: static; justify-content: center; margin-bottom: 18px; }
+    .wrap{ padding-top: 32px; padding-bottom: 100px; }
+    .footer-meta{ text-align: center; }
+    .order-fab{ right: 16px; bottom: 16px; padding: 12px 20px; font-size: 13.5px; }
+    .announce-fab{ top: auto; bottom: 88px; left: 18px; }
+    .wish-fab{ left: 16px; bottom: 16px; height: 48px; padding: 0 16px; font-size: 13px; }
+  }
+</style>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="icon-bowl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 11h18a9 9 0 0 1-18 0Z"/>
+    <path d="M12 11V6"/>
+    <path d="M8.5 8.5 12 6l3.5 2.5"/>
+    <path d="M6 15.5c1.2 1.4 3.6 2 6 2s4.8-.6 6-2"/>
+  </symbol>
+  <symbol id="icon-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8Z"/>
+    <path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/>
+    <path d="M8 5c.5-1 .2-1.5-.3-2M12 5c.5-1 .2-1.5-.3-2"/>
+  </symbol>
+  <symbol id="icon-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/>
+    <path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4.2"/>
+    <path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/>
+  </symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M20.2 14.4A8.6 8.6 0 1 1 9.6 3.8a7 7 0 0 0 10.6 10.6Z"/>
+  </symbol>
+</svg>
+
+<button class="announce-fab" id="announceFab" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </svg>
+  緊急公告
+</button>
+
+<div class="announce-overlay" id="announceOverlay">
+  <div class="announce-modal">
+    <button class="announce-close" id="announceClose" type="button" aria-label="關閉">✕</button>
+    <div class="announce-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 9v4M12 17h.01"/>
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L14.71 3.86a2 2 0 0 0-3.42 0Z"/>
+      </svg>
+      <div class="announce-modal-title">通知</div>
+    </div>
+    <div class="announce-list" id="announceList"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top-actions">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色模式">
+      <svg class="icon-sun"><use href="#icon-sun"/></svg>
+      <svg class="icon-moon"><use href="#icon-moon"/></svg>
+    </button>
+    <a class="admin-link" href="admin.html">登入</a>
+  </div>
+
+  <header>
+    <div class="eyebrow">LUNCH &amp; TEA TIME</div>
+    <h1>大家作伙來呷奔</h1>
+    <div class="date-range" id="dateRange">載入中…</div>
+    <div class="legend">
+      <span><svg class="icon"><use href="#icon-bowl"/></svg>中餐</span>
+      <span><svg class="icon"><use href="#icon-cup"/></svg>下午茶/飲料</span>
+    </div>
+  </header>
+
+  <div class="deck" id="deck">
+    <div class="loading">菜單載入中…</div>
+  </div>
+
+  <div class="notes" id="notesBlock" style="display:none">
+    <div class="notes-title">提醒事項</div>
+    <ul id="notesList"></ul>
+  </div>
+
+  <div class="footer-meta" id="footerMeta"></div>
+</div>
+
+<a class="order-fab" id="orderFab" style="display:none" target="_blank" rel="noopener">
+  <svg><use href="#icon-plus"/></svg>
+  開始揪團
+</a>
+
+<button class="wish-fab" id="wishFab" type="button" title="想吃什麼或有任何建議都可以許願回饋！">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    <path d="M8 10h.01M12 10h.01M16 10h.01"/>
+  </svg>
+  許願 / 回饋
+</button>
+
+<div class="wish-overlay" id="wishOverlay">
+  <div class="wish-modal">
+    <button class="wish-close" id="wishClose" type="button" aria-label="關閉">✕</button>
+    <div class="wish-modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/>
+      </svg>
+      許願或回饋專區
+    </div>
+    <p class="wish-desc">想吃哪間餐廳、想許願下午茶飲料，或是對訂餐有任何建議，都歡迎告訴我們！</p>
+    <div class="wish-list" id="wishList"></div>
+    <a class="wish-link-btn" id="wishLinkBtn" style="display:none" target="_blank" rel="noopener">
+      前往填寫許願 / 回饋表單
+      <svg><use href="#icon-link"/></svg>
+    </a>
+    <div class="wish-hint" id="wishHint"></div>
+  </div>
+</div>
+
+<script>
   const DAY_META = [
     { num: '壹', name: '週一' },
     { num: '貳', name: '週二' },
@@ -28,6 +569,7 @@
   // ---------- 深色模式切換 ----------
   (function(){
     const btn = document.getElementById('themeToggle');
+    if (!btn) return;
     btn.addEventListener('click', () => {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       if (isDark){
@@ -77,10 +619,14 @@
     });
   }
 
+  function escapeHtmlBasic(s){
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
   function itemValueHtml(text, link){
-    const safeText = text || '';
+    const safeText = escapeHtmlBasic(text || '');
     if (link && link.trim()){
-      return `<a class="item-value linked" href="${link}" target="_blank" rel="noopener">${safeText}<svg class="link-icon"><use href="#icon-link"/></svg></a>`;
+      return `<a class="item-value linked" href="${escapeHtmlBasic(link.trim())}" target="_blank" rel="noopener">${safeText}<svg class="link-icon"><use href="#icon-link"/></svg></a>`;
     }
     return `<span class="item-value">${safeText}</span>`;
   }
@@ -99,7 +645,7 @@
       `${mon.getMonth()+1} 月 ${mon.getDate()} 日（一）— ${fri.getMonth()+1} 月 ${fri.getDate()} 日（五）`;
 
     const deck = document.getElementById('deck');
-    deck.innerHTML = data.days.map((d, i) => {
+    deck.innerHTML = (data.days || []).map((d, i) => {
       const dt = dates[i];
       const meta = DAY_META[i];
       const isToday = isSameDate(dt, today);
@@ -128,7 +674,7 @@
 
     if (data.notes && data.notes.length){
       document.getElementById('notesList').innerHTML =
-        data.notes.map(n => `<li>${n}</li>`).join('');
+        data.notes.map(n => `<li>${escapeHtmlBasic(n)}</li>`).join('');
       document.getElementById('notesBlock').style.display = 'block';
     } else {
       document.getElementById('notesBlock').style.display = 'none';
@@ -140,12 +686,11 @@
 
     if (data.orderLink && data.orderLink.trim()){
       const fab = document.getElementById('orderFab');
-      fab.href = data.orderLink;
+      fab.href = data.orderLink.trim();
       fab.style.display = 'inline-flex';
     }
 
     renderWishes(data.wishes, data.feedbackLink);
-
     renderAnnouncements(Array.isArray(data.announcements) ? data.announcements : []);
   }
 
@@ -210,10 +755,6 @@
   window.addEventListener('focus', () => loadMenu(true));
 
   // ---------- 緊急公告（置中彈窗） ----------
-  function escapeHtmlBasic(s){
-    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-
   function renderAnnouncements(list){
     const overlay = document.getElementById('announceOverlay');
     const listEl = document.getElementById('announceList');
@@ -233,6 +774,7 @@
 
     fab.style.display = 'inline-flex';
 
+    const sig = active.map(a => a.id || a.text).join('|');
     const openModal = () => overlay.classList.add('open');
     const closeModal = () => {
       overlay.classList.remove('open');
@@ -243,7 +785,6 @@
     document.getElementById('announceClose').onclick = closeModal;
     overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
 
-    const sig = active.map(a => a.id || a.text).join('|');
     let dismissed = '';
     try{ dismissed = sessionStorage.getItem('announceDismissed') || ''; }catch(e){}
     if (dismissed !== sig){
@@ -290,6 +831,5 @@
     });
   }
 </script>
-
 </body>
 </html>

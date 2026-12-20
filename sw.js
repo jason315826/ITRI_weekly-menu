@@ -1,5 +1,5 @@
 // 呷奔 PWA Service Worker
-const CACHE_VERSION = 'v12-glass';
+const CACHE_VERSION = 'v14-glass';
 const CACHE_NAME = `chiaben-${CACHE_VERSION}`;
 
 const APP_SHELL = [

@@ -6,7 +6,7 @@
     "（三）、如需修改或取消訂單，請於訂餐截止時間前完成。",
     "（四）、請依公告時間至51館201室(18899)取餐，避免餐點久置影響餐食品質。"
   ],
-  "lastUpdated": "2026-12-21T08:22:46.810Z",
+  "lastUpdated": "2026-12-21T12:34:39.946Z",
   "orderLink": "https://tomokarin.github.io/Order-System/#/",
   "days": [
     {
@@ -43,10 +43,8 @@
   "wheelOptions": [],
   "announcements": [],
   "password": "itri18899",
-  "feedbackLink": "",
-  "wishes": [
-    "下午茶許願吃 罪惡雞排"
-  ],
+  "feedbackLink": "https://forms.cloud.microsoft/r/5fgcFBi061",
+  "wishes": [],
   "pickupInfo": "51館201室 (18899臨櫃)",
   "deadlineText": "每日 11:00 前"
 }

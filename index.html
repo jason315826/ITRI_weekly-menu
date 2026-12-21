@@ -935,7 +935,7 @@
       wishList.innerHTML = items.map(w => `<div class="wish-item">${escapeHtmlBasic(w.trim())}</div>`).join('');
       wishList.style.display = 'flex';
     } else {
-      wishList.innerHTML = '<div class="wish-empty">目前還沒有精選許願清單，歡迎點擊下方按鈕或於群組留言許願！</div>';
+      wishList.innerHTML = '<div class="wish-empty">目前還沒有任何清單，歡迎點擊下方按鈕或於Teams群組留言許願！</div>';
       wishList.style.display = 'block';
     }
 
@@ -945,7 +945,7 @@
       wishHint.textContent = '點擊按鈕將在新分頁開啟回饋表單。';
     } else {
       wishLinkBtn.style.display = 'none';
-      wishHint.textContent = '管理員可於後台「許願或回饋專區」設定表單連結與精選許願清單。';
+      wishHint.textContent = '已有許願名單，快點像管理員說吧！' ;
     }
   }
 

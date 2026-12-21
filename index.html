@@ -665,7 +665,7 @@
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
     <path d="M8 10h.01M12 10h.01M16 10h.01"/>
   </svg>
-  許願 / 回饋
+  許願 / 建議
 </button>
 
 <div class="wish-overlay" id="wishOverlay">
@@ -675,12 +675,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/>
       </svg>
-      許願或回饋專區
+      回饋專區
     </div>
-    <p class="wish-desc">想吃哪間餐廳、想許願下午茶飲料，或是對訂餐有任何建議，都歡迎告訴我們！</p>
+    <p class="wish-desc">想吃哪家中餐、想吃下午茶飲料，或是對訂餐有任何建議，都歡迎告訴我們！</p>
     <div class="wish-list" id="wishList"></div>
     <a class="wish-link-btn" id="wishLinkBtn" style="display:none" target="_blank" rel="noopener">
-      前往填寫許願 / 回饋表單
+      前往填寫表單
       <svg><use href="#icon-link"/></svg>
     </a>
     <div class="wish-hint" id="wishHint"></div>
@@ -1017,13 +1017,13 @@
     const rows = [];
     if (d.lunch || (d.lunchLink && d.lunchLink.trim())){
       const btn = (d.lunchLink && d.lunchLink.trim())
-        ? `<a class="today-strip-order" href="${escapeHtmlBasic(d.lunchLink.trim())}" target="_blank" rel="noopener"><svg><use href="#icon-plus"/></svg>一鍵點餐</a>`
+        ? `<a class="today-strip-order" href="${escapeHtmlBasic(d.lunchLink.trim())}" target="_blank" rel="noopener"><svg><use href="#icon-plus"/></svg>點我訂餐</a>`
         : '';
       rows.push(`<div class="today-meal-row"><div class="today-meal-info"><span class="today-meal-label">中餐</span><span class="today-meal-name">${escapeHtmlBasic(d.lunch || '')}</span></div>${btn}</div>`);
     }
     if (d.drink || (d.drinkLink && d.drinkLink.trim())){
       const btn = (d.drinkLink && d.drinkLink.trim())
-        ? `<a class="today-strip-order" href="${escapeHtmlBasic(d.drinkLink.trim())}" target="_blank" rel="noopener"><svg><use href="#icon-plus"/></svg>一鍵點餐</a>`
+        ? `<a class="today-strip-order" href="${escapeHtmlBasic(d.drinkLink.trim())}" target="_blank" rel="noopener"><svg><use href="#icon-plus"/></svg>點我訂餐</a>`
         : '';
       rows.push(`<div class="today-meal-row"><div class="today-meal-info"><span class="today-meal-label">下午茶</span><span class="today-meal-name">${escapeHtmlBasic(d.drink || '')}</span></div>${btn}</div>`);
     }

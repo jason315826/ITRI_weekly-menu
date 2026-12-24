@@ -6,14 +6,14 @@
     "（三）、如需修改或取消訂單，請於訂餐截止時間前完成。",
     "（四）、請依公告時間至51館201室(18899)取餐，避免餐點久置影響餐食品質。"
   ],
-  "lastUpdated": "2026-12-24T12:25:15.944Z",
+  "lastUpdated": "2026-12-24T12:54:35.952Z",
   "orderLink": "https://tomokarin.github.io/Order-System/#/",
   "days": [
     {
       "lunch": "上野烤肉飯",
-      "lunchLink": "",
-      "drink": "",
-      "drinkLink": ""
+      "lunchLink": "https://tomokarin.github.io/Order-System/#/order/20261224-CYQ6UQ",
+      "drink": "吳家紅茶冰",
+      "drinkLink": "https://tomokarin.github.io/Order-System/#/order/20261224-QIW02E"
     },
     {
       "lunch": "大埔鐵板燒",
